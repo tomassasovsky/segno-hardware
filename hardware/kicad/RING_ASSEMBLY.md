@@ -67,20 +67,27 @@ support pins. Keep these allowances when updating footprints.
   their own short 22 AWG pair. J1 pins 3/4 connect to console J6 pins 3/4.
   Leave console J6 cavities 1/2 empty. This is **not a straight-through power
   cable** in the selected 40-pixel assembly.
-- Run at most 600 mm of 16 AWG copper supply/return from AUX to the insulated
-  split, then separate pairs at most 50 mm long to the strip and J1. Use
-  22 AWG XH pigtails; do not crimp the thicker trunk into XH. Keep DIN at most
+- Run at most 600 mm of 16 AWG copper supply/return from AUX to the split,
+  then separate pairs at most 50 mm long to the strip and J1. Make the split
+  with two **WAGO 221-414** lever connectors, one for +5 V and one for GND,
+  side by side on the floor under the ring with their wire entries facing the
+  incoming trunk (owner, 2026-12-02). Each takes the trunk wire, the J1 lead,
+  the strip lead and one capacitor leg; no solder or heat shrink at the split.
+  Use 22 AWG XH pigtails; do not crimp the thicker trunk into XH. Keep DIN at most
   100 mm and beside the strip's ground lead out of the cup. Add strain relief. See the exact
   [wiring and voltage bounds](../segno_wiring.md#console-board--ring-board-and-the-full-white-power-harness).
 - Fit a separate **Panasonic EEUFR1A102, 1000 µF / 10 V** radial capacitor
-  directly across the strip's power entry: positive lead to +5 V and striped
-  negative lead to GND. Keep leads short, sleeve each soldered joint separately
-  and secure the body with strain relief outside the optical area, leaving its
-  pressure vent unobstructed. The part is 10 mm diameter × 16 mm long; allow
+  at the split: positive lead in the +5 V WAGO and striped negative lead in
+  the GND WAGO, in the two ports next to each other where the blocks meet, so
+  the body lies on the floor in front of the gap between them. Order the
+  ports so: +5 V WAGO strip, trunk, J1, capacitor +; GND WAGO capacitor −,
+  J1, trunk, strip. Bend the leads apart from 5 mm to the ports' spacing and
+  strip them to the WAGO's 11 mm. Keep the body outside the optical area with
+  its pressure vent unobstructed. The part is 10 mm diameter × 16 mm long; allow
   this space in the harness, not on the carrier. Its
   [manufacturer specification](https://industrial.panasonic.com/ww/products/pt/aluminum-cap-lead/models/EEUFR1A102)
   gives at most 28 mΩ impedance at 100 kHz. Carrier C1 remains fitted but
-  is not the local strip-entry capacitor. This follows the
+  is not the local strip capacitor. This follows the
   [NeoPixel supply-entry recommendation](https://learn.adafruit.com/adafruit-neopixel-uberguide/best-practices).
   Assemble with power disconnected; the capacitor buffers load changes and
   is not an inrush limiter or permission to hot-plug the strip.

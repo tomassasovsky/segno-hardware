@@ -384,9 +384,9 @@ white output. The PCB's high-current copper remains unchanged.
 
 | Destination | Connect to |
 | --- | --- |
-| Near-ring positive/ground split | AUX output posts through a dedicated pair, at most 600 mm one-way, 16 AWG copper or larger |
+| Near-ring positive/ground split | Two WAGO 221-414 lever connectors (+5 V, GND) on the floor under the ring, fed from the AUX output posts through a dedicated pair, at most 600 mm one-way, 16 AWG copper or larger |
 | Strip +5 V / GND | That split through a separate pair, at most 50 mm one-way, 22 AWG copper or larger |
-| Strip-entry bulk capacitor | Panasonic EEUFR1A102, 1000 µF / 10 V, positive to strip +5 V and striped negative to strip GND; short leads with separately sleeved joints |
+| Strip bulk capacitor | Panasonic EEUFR1A102, 1000 µF / 10 V, at the split: positive lead in the +5 V WAGO, striped negative lead in the GND WAGO, in the two adjacent ports where the blocks meet |
 | Ring J1 pins 1 / 2 | That split through its own pair, at most 50 mm one-way, **22 AWG** with genuine XH contacts |
 | Ring J1 pin 3 | Console J6 pin 3: console TX to ring RX |
 | Ring J1 pin 4 | Console J6 pin 4: ring TX to console RX |
@@ -397,8 +397,10 @@ selected assembly: leave J3 pads 2/3/4, J2 and J4 unconnected. Do not add a
 second console-to-ring power pair or a parallel strip-return wire through
 the carrier. Both boards share ground through their AUX supply returns.
 
-Secure the strip-entry capacitor body beside the harness, outside the optical
-area, with its pressure vent clear. Allow its 10 × 16 mm envelope. Leave carrier
+The capacitor's body lies on the floor in front of the two WAGOs, outside the
+optical area, with its pressure vent clear. Allow its 10 × 16 mm envelope.
+Port order: +5 V WAGO strip, trunk, J1, capacitor +; GND WAGO capacitor −,
+J1, trunk, strip. Nothing at the split is soldered or sleeved. Leave carrier
 C1 fitted as well. This local reservoir buffers load changes; it does not limit
 startup current. Wire only with AUX off. The carrier copper guard covers the
 retained PCB rail, not the selected external strip's harness or capacitor.
@@ -565,10 +567,10 @@ full in the bright room. The Brighter or darker slider shifts the whole
 curve. Calibrate again after swapping R_L.
 
 **Lead.** About 520 mm from spot A to J22 (the enclosure's route plus 150 mm
-of lid slack). Three conductors, 26-28 AWG stranded, twisted together:
-+3V3 (J22 pin 1, through R_S) to the collector, signal (pin 5) to the
-emitter, and GND (pin 6), which carries no current: connect it at J22 only, and cut it back and
-insulate it at the sensor. Keep the lead away from the pill data line (J24)
+of lid slack). Two conductors, 26-28 AWG stranded, twisted together:
++3V3 (J22 pin 1, through R_S) to the collector and signal (pin 5) to the
+emitter. GND (pin 6) only runs from the housing to the R_L / C_F joint just
+behind it; it does not go to the sensor (owner, 2026-12-02). Keep the lead away from the pill data line (J24)
 and the ring harness where it can, and do not bundle it with the buck outputs.
 
 **At J22.** Solder the 2×3 header (J22, pin 1 top-left; see the
@@ -580,9 +582,9 @@ falls out), so the housing only goes on one way. Turned round, it would put
 the collector wire on ground and the signal wire on +5V (pin 2), driving the
 sensor backwards from 5 V. Seat it fully over all five pins, with no overhang
 past the header's edge. R_S goes in line in the pin 1 wire, and R_L and C_F
-both between the pin 5 and pin 6 wires, just behind the housing, soldered and
-sleeved with heat shrink, then one larger sleeve over the three wires and the
-parts. On a reworked v3 board whose MODE jumper
+both between the pin 5 wire and the short pin 6 wire, just behind the housing
+(C_F's ground leg in R_L's ground joint), soldered and sleeved with heat
+shrink, then one larger sleeve over the three wires and the parts. On a reworked v3 board whose MODE jumper
 lands on the J22 pin 3 pad, pulling pin 3 also leaves that wire alone.
 
 **At the sensor.** The enclosure part (#1564) glues it in a Ø5.2 mm hole with
