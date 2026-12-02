@@ -384,21 +384,23 @@ white output. The PCB's high-current copper remains unchanged.
 
 | Destination | Connect to |
 | --- | --- |
-| Near-ring positive/ground split | AUX output posts through a dedicated pair, at most 600 mm one-way, 16 AWG copper or larger |
-| Strip +5 V / GND | That split through a separate pair, at most 50 mm one-way, 22 AWG copper or larger |
-| Strip-entry bulk capacitor | Panasonic EEUFR1A102, 1000 µF / 10 V, positive to strip +5 V and striped negative to strip GND; short leads with separately sleeved joints |
-| Ring J1 pins 1 / 2 | That split through its own pair, at most 50 mm one-way, **22 AWG** with genuine XH contacts |
+| Near-ring positive/ground split | Two WAGO 221-414 lever connectors (+5 V, GND) on the floor under the ring, fed from the AUX output posts through a dedicated pair, at most 600 mm one-way, 16 AWG copper or larger |
+| Strip +5 V / GND | That split through a separate pair, at most 150 mm one-way, 22 AWG copper or larger |
+| Strip bulk capacitor | Panasonic EEUFR1A102, 1000 µF / 10 V, at the split: positive lead in the +5 V WAGO, striped negative lead in the GND WAGO, in the two adjacent ports where the blocks meet |
+| Ring J1 pins 1 / 2 | That split through its own pair, at most 100 mm one-way, **22 AWG** with genuine XH contacts |
 | Ring J1 pin 3 | Console J6 pin 3: console TX to ring RX |
 | Ring J1 pin 4 | Console J6 pin 4: ring TX to console RX |
-| Strip DIN | Ring J2 pin 3, at most 100 mm, routed beside the local ground leads |
+| Strip DIN | Ring J3 pad 1 (RING_DATA), soldered on the carrier's underside, at most 100 mm. With the strip's power pair it leaves the cup through the slot at the strip seam, then runs down the outside of the cup and under the board's edge, along the rim inside the snap catches and clear of the underside parts (SEG-118) |
 
-Leave console J6 cavities **1/2 empty**. Leave ring J2 **1/2/4 unconnected**;
-only DIN uses J2 in this selected assembly. J3/J4 remain empty. Do not add a
+Leave console J6 cavities **1/2 empty**. Only DIN uses the carrier in this
+selected assembly: leave J3 pads 2/3/4, J2 and J4 unconnected. Do not add a
 second console-to-ring power pair or a parallel strip-return wire through
-J2. Both boards share ground through their AUX supply returns.
+the carrier. Both boards share ground through their AUX supply returns.
 
-Secure the strip-entry capacitor body beside the harness, outside the optical
-area, with its pressure vent clear. Allow its 10 × 16 mm envelope. Leave carrier
+The capacitor's body lies on the floor in front of the two WAGOs, outside the
+optical area, with its pressure vent clear. Allow its 10 × 16 mm envelope.
+Port order: +5 V WAGO strip, trunk, J1, capacitor +; GND WAGO capacitor −,
+J1, trunk, strip. Nothing at the split is soldered or sleeved. Leave carrier
 C1 fitted as well. This local reservoir buffers load changes; it does not limit
 startup current. Wire only with AUX off. The carrier copper guard covers the
 retained PCB rail, not the selected external strip's harness or capacitor.
@@ -414,6 +416,23 @@ and **4.620 V at the AHCT buffer**, above its 4.5 V minimum. The fixed buck is
 nominally 5 V; its actual regulation floor is not established by a manufacturer
 specification. These are explicit design bounds, not measured assembled
 voltages. See the [final voltage review](https://github.com/tomassasovsky/segno/blob/master/docs/reviews/production-final-1072/ring-voltage-margin.md).
+The review assumed a 50 mm strip pair; each further 50 mm of 22 AWG (61.2 mΩ/m
+at 60 °C, 2.44 A) costs about 15 mV, and the strip stays above 4.5 V up to
+about 0.5 m. The strip leads leave the cup through its slot and drop to the
+floor, which alone takes about 50 mm, so the WAGO split allows 150 mm: the
+strip gets at least **4.602 V**. The Fusion console's leads are 113 / 126 mm
+(4.611 V). The J1 pair carries only the controller's 200 mA allowance, so
+100 mm costs under 1 mV and the buffer stays at **4.619 V** (2026-12-02,
+SEG-118).
+
+Strip power must not come through the carrier's J3 (SEG-118, same method and
+corner). J1's two aged XH contacts lose 105.6 mV at 2.64 A, leaving 4.526 V at
+J1. The +5V_LED copper from J1.1 to J3.2 is 99.5 mm, mostly the 0.65 mm module
+track, 116 mΩ at 100 °C with 20 % width tolerance: 283 mV at 2.44 A. With a
+5 mm single-layer ground corridor, J3 and strip joints and 77 mm of 22 AWG
+leads, the strip gets **4.18 V** and the AHCT buffer **4.45 V**, both under
+the 4.5 V minimum (the WS2812B is characterised from 4.5 V). Heavier leads or
+a doubled J1 pair do not fix it: the contacts and the module track set it.
 
 The link is full duplex at 115200 baud. The console uses a PIO UART because
 its hardware UART is already assigned to the Pi link on GP16/GP17. This map
@@ -449,10 +468,10 @@ Notes that are load-bearing:
   the selected strip, whose power follows the direct AUX harness above.
   Firmware still chooses its display brightness, but that setting is not
   the hardware's current limit.
-- **Only one ring or strip is supported.** Use J2 for the 40-pixel strip, J3
-  for one 24-pixel module, or J4 for one 16-pixel module. Do not populate the
-  alternatives together or chain an additional ring from DOUT. Extra LEDs
-  require a new connector, copper and whole-system power assessment.
+- **Only one ring or strip is supported.** Use J3 pad 1 for the strip's DIN
+  (its power from the split), J3 for one 24-pixel module, or J4 for one
+  16-pixel module. Do not populate the alternatives together or chain an
+  additional ring from DOUT. Extra LEDs require a new connector, copper and whole-system power assessment.
 
 ### Console board J22 ↔ the light sensor (#1564)
 
@@ -554,10 +573,10 @@ full in the bright room. The Brighter or darker slider shifts the whole
 curve. Calibrate again after swapping R_L.
 
 **Lead.** About 520 mm from spot A to J22 (the enclosure's route plus 150 mm
-of lid slack). Three conductors, 26-28 AWG stranded, twisted together:
-+3V3 (J22 pin 1, through R_S) to the collector, signal (pin 5) to the
-emitter, and GND (pin 6), which carries no current: connect it at J22 only, and cut it back and
-insulate it at the sensor. Keep the lead away from the pill data line (J24)
+of lid slack). Two conductors, 26-28 AWG stranded, twisted together:
++3V3 (J22 pin 1, through R_S) to the collector and signal (pin 5) to the
+emitter. GND (pin 6) only runs from the housing to the R_L / C_F joint just
+behind it; it does not go to the sensor (owner, 2026-12-02). Keep the lead away from the pill data line (J24)
 and the ring harness where it can, and do not bundle it with the buck outputs.
 
 **At J22.** Solder the 2×3 header (J22, pin 1 top-left; see the
@@ -569,9 +588,9 @@ falls out), so the housing only goes on one way. Turned round, it would put
 the collector wire on ground and the signal wire on +5V (pin 2), driving the
 sensor backwards from 5 V. Seat it fully over all five pins, with no overhang
 past the header's edge. R_S goes in line in the pin 1 wire, and R_L and C_F
-both between the pin 5 and pin 6 wires, just behind the housing, soldered and
-sleeved with heat shrink, then one larger sleeve over the three wires and the
-parts. On a reworked v3 board whose MODE jumper
+both between the pin 5 wire and the short pin 6 wire, just behind the housing
+(C_F's ground leg in R_L's ground joint), soldered and sleeved with heat
+shrink, then one larger sleeve over the three wires and the parts. On a reworked v3 board whose MODE jumper
 lands on the J22 pin 3 pad, pulling pin 3 also leaves that wire alone.
 
 **At the sensor.** The enclosure part (#1564) glues it in a Ø5.2 mm hole with
