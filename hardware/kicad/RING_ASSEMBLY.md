@@ -68,7 +68,7 @@ support pins. Keep these allowances when updating footprints.
   Leave console J6 cavities 1/2 empty. This is **not a straight-through power
   cable** in the selected 40-pixel assembly.
 - Run at most 600 mm of 16 AWG copper supply/return from AUX to the split,
-  then separate pairs at most 50 mm long to the strip and J1. Make the split
+  then separate pairs at most 150 mm long to the strip and 100 mm to J1. Make the split
   with two **WAGO 221-414** lever connectors, one for +5 V and one for GND,
   side by side on the floor under the ring with their wire entries facing the
   incoming trunk (owner, 2026-12-02). Each takes the trunk wire, the J1 lead,

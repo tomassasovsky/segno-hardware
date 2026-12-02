@@ -74,7 +74,7 @@ are on the respective board BOMs.
       with the new carrier's J3 pad 1 for DIN (soldered on the board's
       underside, SEG-118) and its separate strip housing.
       Feed power directly from the near-ring AUX split: at most 600 mm of
-      16 AWG copper pair, then separate ≤50 mm 22 AWG pairs to the strip and
+      16 AWG copper pair, then separate 22 AWG pairs, ≤150 mm to the strip and ≤100 mm to
       carrier J1. Make the split with **WAGO 221-414** lever connectors ×2
       (+5 V, GND), and buy genuine XH contacts for the 22 AWG pigtail. Do not also populate the optional
       24/16-module pads. See the current wiring diagram.

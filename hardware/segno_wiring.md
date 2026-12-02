@@ -385,9 +385,9 @@ white output. The PCB's high-current copper remains unchanged.
 | Destination | Connect to |
 | --- | --- |
 | Near-ring positive/ground split | Two WAGO 221-414 lever connectors (+5 V, GND) on the floor under the ring, fed from the AUX output posts through a dedicated pair, at most 600 mm one-way, 16 AWG copper or larger |
-| Strip +5 V / GND | That split through a separate pair, at most 50 mm one-way, 22 AWG copper or larger |
+| Strip +5 V / GND | That split through a separate pair, at most 150 mm one-way, 22 AWG copper or larger |
 | Strip bulk capacitor | Panasonic EEUFR1A102, 1000 µF / 10 V, at the split: positive lead in the +5 V WAGO, striped negative lead in the GND WAGO, in the two adjacent ports where the blocks meet |
-| Ring J1 pins 1 / 2 | That split through its own pair, at most 50 mm one-way, **22 AWG** with genuine XH contacts |
+| Ring J1 pins 1 / 2 | That split through its own pair, at most 100 mm one-way, **22 AWG** with genuine XH contacts |
 | Ring J1 pin 3 | Console J6 pin 3: console TX to ring RX |
 | Ring J1 pin 4 | Console J6 pin 4: ring TX to console RX |
 | Strip DIN | Ring J3 pad 1 (RING_DATA), soldered on the carrier's underside, at most 100 mm. With the strip's power pair it leaves the cup through the slot at the strip seam, then runs down the outside of the cup and under the board's edge, along the rim inside the snap catches and clear of the underside parts (SEG-118) |
@@ -416,8 +416,14 @@ and **4.620 V at the AHCT buffer**, above its 4.5 V minimum. The fixed buck is
 nominally 5 V; its actual regulation floor is not established by a manufacturer
 specification. These are explicit design bounds, not measured assembled
 voltages. See the [final voltage review](https://github.com/tomassasovsky/segno/blob/master/docs/reviews/production-final-1072/ring-voltage-margin.md).
-The bound holds for a strip pair up to 50 mm; each further 50 mm of 22 AWG
-costs about 15 mV, and the strip stays above 4.5 V up to about 0.5 m.
+The review assumed a 50 mm strip pair; each further 50 mm of 22 AWG (61.2 mΩ/m
+at 60 °C, 2.44 A) costs about 15 mV, and the strip stays above 4.5 V up to
+about 0.5 m. The strip leads leave the cup through its slot and drop to the
+floor, which alone takes about 50 mm, so the WAGO split allows 150 mm: the
+strip gets at least **4.602 V**. The Fusion console's leads are 113 / 126 mm
+(4.611 V). The J1 pair carries only the controller's 200 mA allowance, so
+100 mm costs under 1 mV and the buffer stays at **4.619 V** (2026-12-02,
+SEG-118).
 
 Strip power must not come through the carrier's J3 (SEG-118, same method and
 corner). J1's two aged XH contacts lose 105.6 mV at 2.64 A, leaving 4.526 V at
