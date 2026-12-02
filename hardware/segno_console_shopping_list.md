@@ -71,7 +71,8 @@ drives the ring and reads its encoder; their level shifters and bulk capacitors
 are on the respective board BOMs.
 
 - [x] **35-LED WS2812B strip**, already fitted (owner, 2026-10-19, #1075). Reuse it
-      with the new carrier's J2 pin 3 for DIN and its separate strip housing.
+      with the new carrier's J3 pad 1 for DIN (soldered on the board's
+      underside, SEG-118) and its separate strip housing.
       Feed power directly from the near-ring AUX split: at most 600 mm of
       16 AWG copper pair, then separate ≤50 mm 22 AWG pairs to the strip and
       carrier J1. Buy suitable insulated splice materials and genuine XH

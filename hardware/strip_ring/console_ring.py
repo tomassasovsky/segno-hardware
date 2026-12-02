@@ -26,7 +26,7 @@ frame is this one shifted by its FACE_Z (9.0); every z below is the
 standalone's number minus 9 unless stated.
 
 Carrier: the v3 XIAO ring carrier (Ø80) without its Ring24 module, the strip's
-leads soldered to J3's through-holes from below (SEG-118). It sits LIGHT_LIFT
+DIN soldered to J3 pad 1 from below (SEG-118). It sits LIGHT_LIFT
 (7.0) deeper than today's Ring24 stack, the same lift as the standalone, so the
 strip's LED faces clear the PCB. Its top
 components stay inside r 26.65 or below the chamber (checked in Fusion against
@@ -134,11 +134,12 @@ WALL_MIN = 1.0                     # wall left behind the pocket
 # printed 7in tower: test_console_ring.py measures it against the tower's STEP.
 TOWER_FLEX_AIR = 1.0
 
-# Seam notch for the strip's leads (SEG-118). The owner solders the strip's +5V,
-# GND and DIN to the carrier's J3 through-holes on its underside, so the joints
-# stay reachable after the carrier clicks into the cup. The leads leave the strip's
-# ends into the seam gap, pass out through a slot in the wall, run down the outside
-# of the cup and turn in under the board's edge. The slot is a straight cut of
+# Seam notch for the strip's leads (SEG-118). The owner solders the strip's DIN to
+# the carrier's J3 pad 1 on its underside, so the joint stays reachable after the
+# carrier clicks into the cup; +5V and GND go to the near-ring AUX split. All three
+# leads leave the strip's ends into the seam gap and pass out through a slot in the
+# wall; DIN then runs down the outside of the cup and turns in under the board's
+# edge. The slot is a straight cut of
 # constant width, centred in the seam gap, open at the wall's foot and reaching up
 # past the top lead; the roof and the diffuser's shelf stay whole. Routed in the
 # populated Fusion model (2026-12-01), whose ring frame measures depth from the

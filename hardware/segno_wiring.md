@@ -25,7 +25,7 @@ longer applies to anything.
               +--> BUCK_PI  (20->5 V) --+--> Pi 5 via its USB-C --> Pi USB + NVMe
               |                         +--> 2 A fuse --> USB 3 hub power input (#1816)
               +--> BUCK_AUX (20->5 V) --+--> console J3 --> pills
-                                       +--> near-ring split --> ring J1 power (carrier + strip via J3)
+                                       +--> near-ring split --> strip power + ring J1 power
                                        +--> short 16 AWG pair --> screen-power J1
                                                                   | F1 (8 A) -> K1 -> switched rail
                                                                   +--> J103/J203 --> screen power
@@ -206,9 +206,9 @@ V3 sends pill power through a copper bar instead:
   from J1 to J2 and three parallel ground vias at the strip wire pad. Console
   input, pill-output and ring-output ground connections have wider thermal spokes.
   Lower-current logic and alternative 24/16-pixel module branches retain their
-  existing tracks. The routing/export guards preserve this separation. The
-  selected strip's current comes from the near-ring AUX split below through
-  ring J1 and the carrier to J3, not through the console.
+  existing tracks. The routing/export guards preserve this separation. For the
+  selected full-white strip, use the direct AUX star harness below rather than
+  sending LED current through the console and both XH connectors.
 
 The conductor estimates use **IPC-2221, 10 °C rise, 1 oz external copper**,
 including a 20% negative width tolerance for the new high-current feeds.
@@ -377,31 +377,31 @@ feeds the Pi directly. GPIO4 (pin 7) is reserved for the GeeekPi N07 NVMe board.
 ### Console board ↔ ring board and the full-white power harness
 
 The ring board carries its own **XIAO RP2350**, which owns the encoder and
-generates the WS2812 timing locally. The ring's power comes from AUX through
-a near-ring split, not along the long console-to-ring path. The selected
-35-LED strip is soldered to the carrier's J3 through-holes from the board's
-underside (owner, 2026-12-01, SEG-118), so its current runs from the split
-through ring J1 and the carrier's +5V_LED and GND copper. The PCB's
-high-current copper remains unchanged.
+generates the WS2812 timing locally. For the selected 40-pixel strip, supply
+its LED current directly from AUX through a near-ring split. This avoids the
+voltage loss of the long console-to-ring power path while preserving full
+white output. The PCB's high-current copper remains unchanged.
 
 | Destination | Connect to |
 | --- | --- |
 | Near-ring positive/ground split | AUX output posts through a dedicated pair, at most 600 mm one-way, 16 AWG copper or larger |
-| Ring J1 pins 1 / 2 | That split through one pair, at most 50 mm one-way, **22 AWG** with genuine XH contacts; it carries the strip's current and the carrier's |
-| Bulk capacitor | Panasonic EEUFR1A102, 1000 µF / 10 V, across J1's +5 V/GND pair near the XH plug, positive to +5 V and striped negative to GND; short leads with separately sleeved joints |
+| Strip +5 V / GND | That split through a separate pair, at most 50 mm one-way, 22 AWG copper or larger |
+| Strip-entry bulk capacitor | Panasonic EEUFR1A102, 1000 µF / 10 V, positive to strip +5 V and striped negative to strip GND; short leads with separately sleeved joints |
+| Ring J1 pins 1 / 2 | That split through its own pair, at most 50 mm one-way, **22 AWG** with genuine XH contacts |
 | Ring J1 pin 3 | Console J6 pin 3: console TX to ring RX |
 | Ring J1 pin 4 | Console J6 pin 4: ring TX to console RX |
-| Strip DIN / +5 V / GND | Ring J3 pads 1 / 2 / 3 (RING_DATA, +5V_LED, GND), soldered on the carrier's underside. The three leads leave the cup through the slot at the strip seam, run down the outside of the cup and turn in under the board's edge, along the rim inside the snap catches and clear of the underside parts |
+| Strip DIN | Ring J3 pad 1 (RING_DATA), soldered on the carrier's underside, at most 100 mm. With the strip's power pair it leaves the cup through the slot at the strip seam, then runs down the outside of the cup and under the board's edge, along the rim inside the snap catches and clear of the underside parts (SEG-118) |
 
-Leave console J6 cavities **1/2 empty**. Leave ring J2, J3 pad 4 and J4
-unconnected. Do not add a second console-to-ring power pair or a parallel
-strip-return wire. Both boards share ground through their AUX supply returns.
+Leave console J6 cavities **1/2 empty**. Only DIN uses the carrier in this
+selected assembly: leave J3 pads 2/3/4, J2 and J4 unconnected. Do not add a
+second console-to-ring power pair or a parallel strip-return wire through
+the carrier. Both boards share ground through their AUX supply returns.
 
-Secure the capacitor body beside the harness, outside the optical
+Secure the strip-entry capacitor body beside the harness, outside the optical
 area, with its pressure vent clear. Allow its 10 × 16 mm envelope. Leave carrier
 C1 fitted as well. This local reservoir buffers load changes; it does not limit
 startup current. Wire only with AUX off. The carrier copper guard covers the
-retained PCB rail, not the harness or the capacitor.
+retained PCB rail, not the selected external strip's harness or capacitor.
 
 Use insulated, strain-relieved soldered or correctly crimped branch joints.
 Do not force 16 AWG into XH contacts: the short 22 AWG pigtails are intentional.
@@ -409,14 +409,22 @@ The complete common positive/return termination resistance allocation is
 10 mΩ; each branch's complete joint allocation is another 10 mΩ.
 
 At a defined **4.75 V minimum at the loaded AUX output posts**, the 60 °C wire,
-aged-contact and hot-copper calculation gave at least **4.632 V at the strip**
-and **4.620 V at the AHCT buffer**, above its 4.5 V minimum. That calculation
-assumed the strip's own pair from the split. With the strip on J3, its
-current also passes J1's contacts and the carrier's copper, and the bound
-has not been recalculated for that path. The fixed buck is
+aged-contact and hot-copper calculation gives at least **4.632 V at the strip**
+and **4.620 V at the AHCT buffer**, above its 4.5 V minimum. The fixed buck is
 nominally 5 V; its actual regulation floor is not established by a manufacturer
 specification. These are explicit design bounds, not measured assembled
 voltages. See the [final voltage review](https://github.com/tomassasovsky/segno/blob/master/docs/reviews/production-final-1072/ring-voltage-margin.md).
+The bound holds for a strip pair up to 50 mm; each further 50 mm of 22 AWG
+costs about 15 mV, and the strip stays above 4.5 V up to about 0.5 m.
+
+Strip power must not come through the carrier's J3 (SEG-118, same method and
+corner). J1's two aged XH contacts lose 105.6 mV at 2.64 A, leaving 4.526 V at
+J1. The +5V_LED copper from J1.1 to J3.2 is 99.5 mm, mostly the 0.65 mm module
+track, 116 mΩ at 100 °C with 20 % width tolerance: 283 mV at 2.44 A. With a
+5 mm single-layer ground corridor, J3 and strip joints and 77 mm of 22 AWG
+leads, the strip gets **4.18 V** and the AHCT buffer **4.45 V**, both under
+the 4.5 V minimum (the WS2812B is characterised from 4.5 V). Heavier leads or
+a doubled J1 pair do not fix it: the contacts and the module track set it.
 
 The link is full duplex at 115200 baud. The console uses a PIO UART because
 its hardware UART is already assigned to the Pi link on GP16/GP17. This map
@@ -440,20 +448,22 @@ Notes that are load-bearing:
   presence-input workaround and PD status reader. The hardware branch's older
   firmware snapshot does not. This runtime is still a separate integration
   draft; board fabrication does not make it deployed or production qualified.
-- **Ring J1 carries the strip's current.** The design budget is 2.4 A LED
-  channels, 40 mA pixel idle and 200 mA ring controller, about 2.64 A in all,
-  and with the strip on J3 all of it passes through J1. XH is rated for 3 A
+- **The specified star harness supports the 40-pixel strip without a brightness restriction.**
+  The design budget is 2.4 A LED channels, 40 mA pixel idle and 200 mA ring
+  controller. Only that 200 mA controller allocation passes through J1 in the
+  selected harness; the strip current bypasses it. XH remains rated for 3 A
   with 22 AWG. Its 85 °C
   upper operating temperature includes the rise caused by current; it is
   not an 85 °C ambient rating at full current.
-  The retained console 1.7 mm feed serves the alternative module wiring; the
-  selected strip's power comes from the near-ring split above, not the console.
+  The retained console 1.7 mm feed and carrier J2 1.5 mm feed with three
+  ground-return vias serve the alternative module wiring. They do not supply
+  the selected strip, whose power follows the direct AUX harness above.
   Firmware still chooses its display brightness, but that setting is not
   the hardware's current limit.
-- **Only one ring or strip is supported.** Use J3 for the 35-LED strip or one
-  24-pixel module, or J4 for one 16-pixel module. Do not populate the
-  alternatives together or chain an additional ring from DOUT. Extra LEDs
-  require a new connector, copper and whole-system power assessment.
+- **Only one ring or strip is supported.** Use J3 pad 1 for the strip's DIN
+  (its power from the split), J3 for one 24-pixel module, or J4 for one
+  16-pixel module. Do not populate the alternatives together or chain an
+  additional ring from DOUT. Extra LEDs require a new connector, copper and whole-system power assessment.
 
 ### Console board J22 ↔ the light sensor (#1564)
 
