@@ -119,6 +119,41 @@ class ConsoleRingTest(unittest.TestCase):
             self.assertGreater(gap(ring.clip_flex_envelope(a)), ring.TOWER_FLEX_AIR, f"arm at {a}")
         self.assertLess(gap(ring.clip_flex_envelope(90.0)), ring.TOWER_FLEX_AIR)
 
+    def test_seam_notch_lets_the_leads_out_and_leaves_the_rest_whole(self):
+        """The strip's leads leave the cup through a slot in the wall at the
+        seam (SEG-118): open at the wall's foot, up past the top lead, through
+        the whole wall. It cuts nothing of the glue band outside the seam gap,
+        stays clear of every arm and its relief, and leaves the roof whole."""
+        import cadquery as cq
+        from math import degrees
+        cup = ring.cup()
+        slot = ring.seam_notch()
+        # the slot is air from the wall's foot to its top; control: plain wall
+        probe = (cq.Workplane("XY")
+                 .box(ring.CUP_R - ring.GLUE_R + 0.2, ring.NOTCH_W - 0.1,
+                      ring.NOTCH_TOP - ring.STRIP_BOTTOM - 0.05, centered=(False, True, False))
+                 .translate((ring.GLUE_R - 0.1, 0, ring.STRIP_BOTTOM)).val()
+                 .rotate((0, 0, 0), (0, 0, 1), ring.NOTCH_THETA))
+        self.assertLess(cup.intersect(probe).Volume(), 1e-6)
+        plain_wall = ring.annulus(ring.CUP_R, ring.GLUE_R, ring.STRIP_BOTTOM, ring.UNDER)
+        self.assertGreater(plain_wall.intersect(probe).Volume(), 30.0)
+        # the strip's glue band outside the seam gap is all still there
+        half_gap = degrees(ring.SEAM / ring.NEUTRAL_R) / 2.0
+        band = ring.annulus(ring.GLUE_R + 0.5, ring.GLUE_R, ring.STRIP_BOTTOM, ring.STRIP_TOP)
+        gap = ring._sector(ring.GLUE_R + 0.6, ring.GLUE_R - 0.1, ring.STRIP_BOTTOM - 0.1,
+                           ring.STRIP_TOP + 0.1, 0.0, 2 * ring.NEUTRAL_R * half_gap / degrees(1))
+        band = band.cut(gap)
+        self.assertAlmostEqual(cup.intersect(band).Volume(), band.Volume(), places=3)
+        # clear of the arms and their reliefs, and below the roof
+        for a in ring.CLIP_ANGLES:
+            self.assertGreater(slot.distance(ring.carrier_clip(a)), 10.0, f"arm at {a}")
+            self.assertGreater(slot.distance(ring.clip_relief(a)), 10.0, f"relief at {a}")
+        roof = ring.annulus(ring.CUP_R, 35.65, ring.ROOF_UNDER, ring.UNDER)
+        self.assertLess(slot.intersect(roof).Volume(), 1e-6)
+        # it takes out the wall in the slot and nothing else
+        removed = plain_wall.intersect(slot).Volume()
+        self.assertAlmostEqual(removed, 39.2, delta=0.5)
+
     def test_bench_plate_is_the_faceplate_where_it_matters(self):
         bench = ring.bench_faceplate()
         self.assertTrue(bench.isValid())

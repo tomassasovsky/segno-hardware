@@ -25,9 +25,10 @@ the origin. The faceplate underside is z = -FACEPLATE_T. The standalone ring's
 frame is this one shifted by its FACE_Z (9.0); every z below is the
 standalone's number minus 9 unless stated.
 
-Carrier: the v3 XIAO ring carrier (Ø80) without its Ring24 module, the strip
-plugged into J2. It sits LIGHT_LIFT (7.0) deeper than today's Ring24 stack, the
-same lift as the standalone, so the strip's LED faces clear the PCB. Its top
+Carrier: the v3 XIAO ring carrier (Ø80) without its Ring24 module, the strip's
+leads soldered to J3's through-holes from below (SEG-118). It sits LIGHT_LIFT
+(7.0) deeper than today's Ring24 stack, the same lift as the standalone, so the
+strip's LED faces clear the PCB. Its top
 components stay inside r 26.65 or below the chamber (checked in Fusion against
 the v3 STEP: ~1 mm3 of grazing each). The encoder nut clamps the retainer on the
 diffuser's seat and the carrier hangs from the encoder, as in the standalone. The
@@ -133,6 +134,23 @@ WALL_MIN = 1.0                     # wall left behind the pocket
 # printed 7in tower: test_console_ring.py measures it against the tower's STEP.
 TOWER_FLEX_AIR = 1.0
 
+# Seam notch for the strip's leads (SEG-118). The owner solders the strip's +5V,
+# GND and DIN to the carrier's J3 through-holes on its underside, so the joints
+# stay reachable after the carrier clicks into the cup. The leads leave the strip's
+# ends into the seam gap, pass out through a slot in the wall, run down the outside
+# of the cup and turn in under the board's edge. The slot is a straight cut of
+# constant width, centred in the seam gap, open at the wall's foot and reaching up
+# past the top lead; the roof and the diffuser's shelf stay whole. Routed in the
+# populated Fusion model (2026-12-01), whose ring frame measures depth from the
+# roof's underside.
+LEAD_D = 1.6                       # each lead's insulated diameter
+ROOF_UNDER = UNDER - 1.2           # the roof's underside, the Fusion frame's depth 0
+TOP_LEAD_Z = ROOF_UNDER - 3.8      # GND lead's centre where it crosses the wall
+NOTCH_THETA = -0.8                 # deg from +x, inside the seam gap
+NOTCH_W = 2.4                      # tangential: the leads pass one above the other
+NOTCH_R_IN, NOTCH_R_OUT = 38.3, 41.5  # radially through the whole wall
+NOTCH_TOP = TOP_LEAD_Z + LEAD_D / 2.0 + 0.4  # 2.6 below the roof's underside
+
 # Hard limits this variant exists to meet (Fusion clone, 2026-09-30, ENC_V 215.0):
 SCREEN7_CLEAR_R = 57.0             # 7in module's nearest point to the axis
 WINDOW_R = 33.7                    # coated Ø67 window in the faceplate
@@ -207,15 +225,27 @@ def clip_flex_envelope(deg_c):
                    CLIP_ROOT_Z, deg_c, CLIP_W)
 
 
+def seam_notch():
+    """The slot the strip's leads leave the cup through: NOTCH_W wide, from below
+    the wall's foot up to NOTCH_TOP, across the wall at NOTCH_THETA."""
+    z0 = STRIP_BOTTOM - 0.5
+    return (cq.Workplane("XY")
+            .box(NOTCH_R_OUT - NOTCH_R_IN, NOTCH_W, NOTCH_TOP - z0, centered=(False, True, False))
+            .translate((NOTCH_R_IN, 0, z0)).val()
+            .rotate((0, 0, 0), (0, 0, 1), NOTCH_THETA))
+
+
 def cup():
     """Roof glued to the faceplate underside; the diffuser's flange rests on the
     inner shelf; the wall carries the strip down to just above the carrier; three
-    arms snap the carrier in place, each over a relief pocket in the wall."""
-    roof = annulus(CUP_R, 35.65, UNDER - 1.2, UNDER)
+    arms snap the carrier in place, each over a relief pocket in the wall; the
+    seam notch lets the strip's leads out."""
+    roof = annulus(CUP_R, 35.65, ROOF_UNDER, UNDER)
     shelf = annulus(36.2, 34.4, UNDER - 2.0, UNDER - 1.2)
     wall = annulus(CUP_R, GLUE_R, STRIP_BOTTOM, UNDER)
     for a in CLIP_ANGLES:
         wall = wall.cut(clip_relief(a))
+    wall = wall.cut(seam_notch())
     body = roof.fuse(shelf, wall)
     for a in CLIP_ANGLES:
         body = body.fuse(carrier_clip(a))
@@ -339,6 +369,13 @@ def check():
     assert CLIP_RELIEF_R - GLUE_R >= WALL_MIN, "relief leaves too little wall behind the strip"
     for a in CLIP_ANGLES:
         assert min(abs(a), abs(360 - a)) > 15, "a snap arm sits on the strip seam"
+    half_gap = degrees(SEAM / NEUTRAL_R) / 2.0
+    assert abs(NOTCH_THETA) + degrees(NOTCH_W / 2.0 / GLUE_R) < half_gap, (
+        "the seam notch reaches the strip's glue band past the seam gap")
+    assert NOTCH_R_IN < GLUE_R and NOTCH_R_OUT > CUP_R, "the seam notch does not cross the wall"
+    assert NOTCH_W >= LEAD_D + 0.6, "the seam notch pinches the leads"
+    assert NOTCH_TOP >= TOP_LEAD_Z + LEAD_D / 2.0 + 0.3, "the seam notch's top pinches the top lead"
+    assert NOTCH_TOP < ROOF_UNDER - 1.0, "the seam notch reaches into the roof"
     for name, shape in parts().items():
         assert shape.isValid() and len(shape.Solids()) == 1, name
     return {"leds": COUNT, "neutral_r": NEUTRAL_R, "led_face_r": LED_FACE_R,
