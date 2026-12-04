@@ -79,6 +79,23 @@ The window leaves an 8.0 mm web to the plain rear edge. An 8 mm rear flange
 folded up was dropped before ordering: it sat at the brake's 4 × T minimum and
 the plate passes its strength gate without it.
 
+### Folded footswitch: a separate order (SEG-126)
+
+Our own pedal, ten of them, in place of the bought Cherub WTB-006. The
+handoff is **`footswitch/out/`** from the CI outputs: DXF, PDF and STEP of each
+part. Nothing is ordered until one pedal is built and approved on the bench.
+Design and bought parts: [footswitch/README.md](footswitch/README.md).
+
+| Part | Qty | Material | Notes |
+|---|---|---|---|
+| `segno_footswitch_treadle` | 10 | 1.5 mm DC01 steel, black | Three folds down. Mask the two Ø7.3 pivot bearings when coating. |
+| `segno_footswitch_base` | 10 | 1.5 mm DC01 steel, black | Three folds up. Countersink the four Ø3.3 rivet holes from the outside, 120° to Ø6.0. |
+| `segno_footswitch_switch_bracket` | 10 | 1.5 mm DC01 steel, zinc or bare | Four folds. **Not painted**: the 14.0 mm switch cutout is ±0.05 and the switch clips onto the bare sheet. |
+| `segno_footswitch_bottom_pad` | 10 | 2.2 mm solid neoprene or TPU, adhesive | Cut, not folded. |
+
+All folds: V8 die, Ri 1.5, K 0.33. Confirm the radius with a trial bend first;
+a different radius means rerunning `footswitch.py`.
+
 ### Work sequence
 
 1. **Dinacut:** cut, fold (conventional press brake, ±0.7 across a fold),
