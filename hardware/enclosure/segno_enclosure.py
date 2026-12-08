@@ -1370,29 +1370,24 @@ def _has_led(label):
 # clipped 49 mm3 of the deck's front edge); S7T_RING_CLEAR_* gates that.
 ENC_V = 215.0
 
-# Ambient light sensor (#1564). Owner's spot A (2026-11-03): on the rear strip,
-# midway between CLEAR and BANK, which is also the centre line of the lid logo,
-# 25 mm above the logo's top edge (v 360). Everything that lights up is downslope
-# of it. The part is a genuine Vishay TEPT5600 (5 mm T-1 3/4 phototransistor,
-# datasheet 84768, page 4) with its dome sanded off flat: the flat face sits
-# flush in the lid and IS the window. No light pipe.
+# Ambient light sensor (#1564, SEG-134). Owner's spot A (2026-11-03): on the
+# rear strip, midway between CLEAR and BANK, which is also the centre line of the
+# lid logo, 25 mm above the logo's top edge (v 360). Everything that lights up is
+# downslope of it. The sensor is a Vishay VEML7700 (I2C, factory calibrated in
+# lux) on an Adafruit 4162 breakout, screwed into a printed black carrier bonded
+# to the lid underside. A printed white diffuser cup passes through the hole and
+# its face sits flush with the lid. The hole is the one the TEPT5600 used, so a
+# lid already cut takes the new parts.
 ALS_U = (_row1_u(2) + _row1_u(3)) / 2.0   # 321.857
 ALS_V = 385.0
-TEPT_BODY_D = 5.0         # +/- 0.15
-TEPT_BODY_TOL = 0.15
-TEPT_FLANGE_D = 5.75      # +/- 0.15
-TEPT_FLANGE_T = 8.6 - 7.6 # apex to flange bottom minus apex to flange top
-TEPT_TOP_H = 7.6          # dome apex to the flange's top face, +/- 0.15
-TEPT_TOP_TOL = 0.15
-TEPT_DOME_R = 2.45        # spherical dome
-TEPT_CHIP_DEPTH = 4.3     # chip below the apex
-TEPT_SANDED_H = TEPT_TOP_H - TEPT_DOME_R      # 5.15: flat face to the flange top
-TEPT_SAND_MAX = 2.5       # never sand further than this from the apex
+ALS_DIFF_D = 5.10         # diffuser shank; FDM outsides print within ~0.05 of size
+ALS_DIFF_MAX = 5.15       # the largest shank that prints
 # Bare hole, the rule every functional opening follows (MIDI, PD/CTRL): the
 # smallest painted hole (-SHOP_TOL, COAT_MAX per wall) still clears the largest
-# body by a 0.20 fit, which is also the room the epoxy ring needs.
+# shank by a 0.20 fit. (Summed in this order the cut is bit for bit the
+# TEPT5600's, so the lid's flat and its formed Fusion export are unchanged.)
 ALS_FIT = 0.20
-ALS_HOLE_D = TEPT_BODY_D + TEPT_BODY_TOL + ALS_FIT + SHOP_TOL + 2 * COAT_MAX   # 5.75
+ALS_HOLE_D = ALS_DIFF_MAX + ALS_FIT + SHOP_TOL + 2 * COAT_MAX   # 5.75
 
 # Legends. Two transport controls read as SYMBOLS rather than words (owner call
 # 2026-08-21): "REC/PLAY" was a two-line block eating the tallest label slot on
@@ -1788,7 +1783,7 @@ def faceplate_holes():
     enc_u = COL_U                        # shared left-column centre-line (7" screen + ring)
     cuts.append({"kind": "ring",   "u": enc_u, "v": enc_v, "od": RING_OD, "id": RING_ID, "ref": "RING"})
     cuts.append({"kind": "circle", "u": enc_u, "v": enc_v, "d": D_ENC, "ref": "ENCODER"})
-    # --- ambient light sensor window (#1564): the sanded TEPT5600 is glued in it
+    # --- ambient light sensor window (#1564): the white diffuser sits flush in it
     cuts.append({"kind": "circle", "u": ALS_U, "v": ALS_V, "d": ALS_HOLE_D, "ref": "ALS"})
     # NOTE: no LEDs flank the encoder -- like the reference, the ring stands alone.
     # There is NO power indicator anywhere on this machine (#743): the rear
@@ -6472,82 +6467,42 @@ def build_prop_step():
     return step
 
 
-# --- ambient light sensor sleeve (#1564) -------------------------------------
-# A short black PETG sleeve bonded to the lid underside around the ALS hole. Its
-# bore hides the TEPT5600's body from the light inside the console, the flange
-# beds in epoxy on its seat, and a cable tie through the tongue holds the lead.
-# Print frame: z = 0 is the bond face (on the bed), +z points into the console.
-# The flat face is set flush by assembling the lid face down on a flat sheet:
-# the face lands on the sheet and the sleeve on the lid (a thin epoxy line).
-# The seat is sized for the shortest sanded sensor in the thickest painted lid,
-# so the flange can never hold the face off the sheet; it stands up to ~0.45
-# above the seat instead, and the epoxy on the seat fills that.
+# --- ambient light sensor carrier and diffuser (#1564, SEG-134) -------------
+# The Adafruit 4162 breakout (VEML7700) screws face up into a black PETG
+# carrier bonded to the lid underside round the ALS hole, and a white PETG
+# diffuser cup sits flush in the hole. Both are designed in Fusion; their source
+# and exports are in hardware/als_mount (README.md there). The numbers below are
+# the ones the lid and the checks depend on, and they match that model's user
+# parameters; test_ambient_light_sensor.py reads the exported STEPs against them.
+ALS_MOUNT = os.path.join(HERE, "..", "als_mount")
+ALS_PARTS = ("segno_als_carrier", "segno_als_diffuser")
 ALS_LID_T = T + COAT_MIN + COAT_MAX     # coated lid at the hole, nominal 2.16
 ALS_LID_T_MAX = T + 2 * COAT_MAX        # 2.20
 ALS_LID_T_MIN = T + 2 * COAT_MIN        # 2.12
-ALS_GLUE = 0.05                          # epoxy line, sleeve bond face to lid
-TEPT_SANDED_H_MIN = TEPT_TOP_H - TEPT_TOP_TOL - TEPT_SAND_MAX     # 4.95
-TEPT_SANDED_H_MAX = TEPT_TOP_H + TEPT_TOP_TOL - TEPT_DOME_R       # 5.30
-ALS_SEAT = TEPT_SANDED_H_MIN - ALS_LID_T_MAX - ALS_GLUE           # 2.70: bond face to seat
-ALS_FLANGE_GAP = TEPT_SANDED_H - ALS_LID_T - ALS_GLUE - ALS_SEAT  # 0.24 nominal, epoxy
-ALS_SLEEVE_OD = 15.0
-# Bores: FDM holes print up to ~0.2 under size, so both clear their part by
-# more than that; ream to these sizes if the sensor does not slide in freely.
-# The 5.45/5.60 step is only a backstop: the epoxy holds the flange.
-ALS_BODY_BORE = 5.45          # body 4.85-5.15
-ALS_FLANGE_BORE = 6.30        # flange 5.60-5.90
-ALS_FLANGE_POCKET = TEPT_FLANGE_T + 0.30
-ALS_CAVITY_D = 10.0           # the sleeved lead joints, plus the 0207 load resistor
-                              # when the wiring puts it at the sensor, not the board
-ALS_CAVITY_L = 10.0
-ALS_SLEEVE_H = ALS_SEAT + ALS_FLANGE_POCKET + ALS_CAVITY_L   # 14.00
-ALS_TONGUE_W = 8.0
-ALS_TONGUE_T = (ALS_SLEEVE_OD - ALS_CAVITY_D) / 2.0          # the wall, carried on
-ALS_TONGUE_L = 9.0
-ALS_TIE_W, ALS_TIE_H = 1.6, 3.0   # around (y) x along the axis (z): a 2.5 mm tie's
-                                  # width lies along the lead it wraps
+ALS_GLUE = 0.05                          # epoxy line, carrier bond face to lid
+ALS_ROOF_T = 2.4                         # bond face to the pocket
+ALS_LIP_Z0 = 1.7                         # bond face to where the bore closes to the lip
+ALS_DIFF_BACKSTOP = 0.15                 # cup end to the lip, in the thinnest lid
+ALS_DIFF_L = ALS_LID_T_MIN + ALS_GLUE + ALS_LIP_Z0 - ALS_DIFF_BACKSTOP     # 3.72
+ALS_CARRIER_H = 7.4                      # bond face to the tray rim
+ALS_TONGUE_L = 8.0                       # cable-tie tongue below the rim
 
 
 def als_axis_world():
     """The sensor axis in world mm: (point on the faceplate UNDERSIDE, unit
-    direction outward), the same convention as encoder_axis_world()."""
+    direction outward), the same convention as encoder_axis_world(). The Fusion
+    model's origin is this point, its +z this direction, its +x along u."""
     return _lid_axis_world(ALS_U, ALS_V)
 
 
-def _als_sleeve_solid():
-    """The sleeve in print orientation: bond face on the bed, no supports. Every
-    bore steps OUTWARD going up, and the tie hole through the tongue is a 1.6 mm
-    bridge."""
-    import cadquery as cq
-    r_out = ALS_SLEEVE_OD / 2.0
-    body = cq.Workplane("XY").circle(r_out).extrude(ALS_SLEEVE_H)
-    tongue = (cq.Workplane("XY")
-              .center(r_out - ALS_TONGUE_T / 2.0, 0)
-              .rect(ALS_TONGUE_T, ALS_TONGUE_W).extrude(ALS_TONGUE_L)
-              .translate((0, 0, ALS_SLEEVE_H)))
-    body = body.union(tongue)
-    z = 0.0
-    for d, h in ((ALS_BODY_BORE, ALS_SEAT), (ALS_FLANGE_BORE, ALS_FLANGE_POCKET),
-                 (ALS_CAVITY_D, ALS_CAVITY_L + ALS_TONGUE_L + 1.0)):
-        body = body.cut(cq.Workplane("XY").circle(d / 2.0).extrude(h + 0.02)
-                        .translate((0, 0, z - 0.01)))
-        z += h
-    # the tongue's inner face is the cavity wall, so the cavity cut also trims it
-    tie = (cq.Workplane("YZ").center(0, ALS_SLEEVE_H + ALS_TONGUE_L / 2.0)
-           .rect(ALS_TIE_W, ALS_TIE_H).extrude(r_out + 1.0))
-    body = body.cut(tie)
-    solid = body.val()
-    assert solid.isValid() and len(body.solids().vals()) == 1, "ALS sleeve is not one valid solid"
-    return solid
-
-
-def build_als_sleeve_step():
-    import cadquery as cq
-    step = os.path.join(OUT, "segno_als_sleeve.step")
-    solid = _als_sleeve_solid()
-    cq.exporters.export(solid, step)
-    cq.exporters.export(solid, os.path.join(OUT, "segno_als_sleeve.stl"))
-    return step
+def copy_als_parts():
+    """Puts the Fusion-exported carrier and diffuser in out/, so the print
+    package carries them with every other printed part."""
+    import shutil
+    for stem in ALS_PARTS:
+        for ext in (".step", ".stl"):
+            shutil.copyfile(os.path.join(ALS_MOUNT, stem + ext), os.path.join(OUT, stem + ext))
+    return [os.path.join(OUT, stem + ".step") for stem in ALS_PARTS]
 
 
 def build_beam_step():
@@ -8621,7 +8576,7 @@ def build_quote_packages(with_step=True, with_pdf=True, tiles_only=False):
         # printed part from doing the same.
         printed += [f"segno_floor_rail_{r}_{i}" for r, i, *_ in floor_rail_segments()]
         printed += ["segno_lid_prop"]
-        printed += ["segno_als_sleeve"]       # ambient light sensor sleeve (#1564)
+        printed += list(ALS_PARTS)          # light sensor (#1564, SEG-134), from hardware/als_mount
         # Calibration jigs and the purchased encoder knob are not manufactured parts.
         _not_a_console_part = {"segno_encoder_knob",            # purchased
                                "segno_pedal_base_fit_test",     # jig
@@ -9253,9 +9208,9 @@ def main(argv):
             pr = build_prop_step()
             print("Mid-field lid prop (3D print, x1, issue #1019): out/"
                   + os.path.basename(pr) + " (+ .stl)")
-            als = build_als_sleeve_step()
-            print("Ambient light sensor sleeve (3D print, x1, issue #1564): out/"
-                  + os.path.basename(als) + " (+ .stl)")
+            for als in copy_als_parts():
+                print("Ambient light sensor part (3D print, x1, #1564, SEG-134, from "
+                      "hardware/als_mount): out/" + os.path.basename(als) + " (+ .stl)")
             rails = build_floor_rail_steps()
             print(f"Floor rails (3D print PETG, {len(rails)} segments, issue #1019): "
                   f"out/segno_floor_rail_*.step (+ .stl)")
