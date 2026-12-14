@@ -170,10 +170,10 @@ class TpuRail(unittest.TestCase):
     def test_the_rail_is_the_whole_ride_height(self):
         self.assertAlmostEqual(enclosure.RIDE_H, enclosure.RAIL_T, places=9)
 
-    def test_the_clamp_is_metal_only(self):
+    def test_the_clamp_misses_the_rubber(self):
         """Rubber under a screw head creeps and the joint goes loose. The head
-        pocket runs 0.1 mm past the washer, so the head clamps washer and spacer
-        to the floor and the TPU ledge above the washer never takes load."""
+        pocket runs 0.1 mm past the washer, so the head clamps washer and the
+        printed PETG spacer to the floor and the TPU ledge never takes load."""
         washer_top = enclosure.RAIL_T - enclosure.RAIL_SPACER[1]
         self.assertGreater(enclosure.RAIL_CBORE_H, washer_top)
         self.assertLessEqual(enclosure.RAIL_CBORE_H - washer_top, 0.2,
@@ -256,6 +256,17 @@ class NoBottomVents(unittest.TestCase):
 
 
 class Solid(unittest.TestCase):
+
+    def test_the_spacer_is_a_printable_tube_that_fits_its_bore(self):
+        solid = enclosure._rail_spacer_solid()
+        self.assertTrue(solid.isValid())
+        box = solid.BoundingBox()
+        self.assertAlmostEqual(box.zlen, enclosure.RAIL_SPACER[1], places=6)
+        self.assertAlmostEqual(box.xlen, enclosure.RAIL_SPACER[0], places=6)
+        self.assertLess(box.xlen, enclosure.RAIL_SPACER_HOLE)
+        wall = (enclosure.RAIL_SPACER[0] - enclosure.RAIL_SPACER_ID) / 2.0
+        self.assertGreaterEqual(wall, 0.8, 'under two 0.4 mm lines')
+        self.assertGreater(enclosure.RAIL_SPACER_ID, 3.2, 'an M3 has to pass')
 
     def test_a_segment_is_one_valid_printable_solid(self):
         for name, _k, a, b, on in enclosure.floor_rail_segments():

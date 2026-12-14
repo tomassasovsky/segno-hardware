@@ -940,9 +940,12 @@ FOOT_HEAD_D = 9.0    # maximum assumed top screw/washer envelope; verify hardwar
 #
 # A screw must never clamp rubber: it creeps, the clamp relaxes and the pedal
 # collars above work loose. So every rail screw runs through a COMPRESSION
-# LIMITER: a round M3 metal spacer through the rail, from a washer under the head
-# up to the floor plate. The head clamps head -> washer -> spacer -> floor, all
-# metal. The rail is held by a TPU ledge that sits ON that washer, 0.1 mm clear of
+# LIMITER: a round M3 spacer through the rail, from a washer under the head up to
+# the floor plate. The head clamps head -> washer -> spacer -> floor, and no
+# rubber. The spacer is PRINTED in PETG (owner call): no shop here sells a metal
+# M3 5x3, and hard PETG keeps the clamp off the rubber. It gives a little under a
+# tight screw, so the screws are snugged, not torqued; the front screws already
+# end in heat-set inserts in printed sleds. The rail is held by a TPU ledge that sits ON that washer, 0.1 mm clear of
 # it (owner call): lift the console and the rail hangs on the washers. The head
 # sits up in its pocket, clear of the ground. An earlier stack of three washers in
 # a top-face pocket left the only ledge UNDER the washers, so nothing held the
@@ -950,7 +953,8 @@ FOOT_HEAD_D = 9.0    # maximum assumed top screw/washer envelope; verify hardwar
 RAIL_W    = 21.0              # NOT wider: see below
 RAIL_T    = 7.7               # solid TPU, floor plate to ground: the ride height
 RAIL_WASHER = (3.45, 8.0, 0.8)   # black zinc M3, the kit's own (ID, OD, thickness)
-RAIL_SPACER = (5.0, 3.0)      # round M3 metal spacer, OD x length: the clamp path
+RAIL_SPACER = (5.0, 3.0)      # printed PETG spacer, OD x length: the clamp path
+RAIL_SPACER_ID = 3.4          # M3 clearance through it
 RAIL_SPACER_HOLE = RAIL_SPACER[0] + 0.4   # the spacer's bore through the ledge
 RAIL_CBORE_D = RAIL_WASHER[1] + 0.4       # head + washer pocket, open to the ground
 RAIL_CBORE_H = RAIL_T - RAIL_SPACER[1] + 0.1   # 0.1 above the washer: hung, not clamped
@@ -2307,6 +2311,8 @@ def _check(strict_board_mount=True):
         "RAIL: the ledge that hangs the rail on its washers is gone")
     assert RAIL_SPACER_HOLE > RAIL_SPACER[0] and RAIL_CBORE_D > RAIL_WASHER[1], (
         "RAIL: the spacer or the washer does not fit its bore")
+    assert (RAIL_SPACER[0] - RAIL_SPACER_ID) / 2.0 >= 0.8, (
+        "RAIL: the printed spacer's wall is under two 0.4 mm lines")
     _head_up = RAIL_T - RAIL_SPACER[1] - RAIL_WASHER[2] - 1.65   # ISO 7380 M3, k 1.65
     assert _head_up >= 2.0, (
         f"RAIL: the M3 head stands {_head_up:.2f} mm off the ground; it has to stay "
@@ -6564,6 +6570,25 @@ def _als_sleeve_solid():
     return solid
 
 
+def _rail_spacer_solid():
+    """The printed PETG compression limiter for one rail screw (SEG-205)."""
+    import cadquery as cq
+    body = (cq.Workplane("XY").circle(RAIL_SPACER[0] / 2.0)
+            .circle(RAIL_SPACER_ID / 2.0).extrude(RAIL_SPACER[1]))
+    solid = body.val()
+    assert solid.isValid() and len(body.solids().vals()) == 1, "rail spacer is not one valid solid"
+    return solid
+
+
+def build_rail_spacer_step():
+    import cadquery as cq
+    step = os.path.join(OUT, "segno_floor_rail_spacer.step")
+    solid = _rail_spacer_solid()
+    cq.exporters.export(solid, step)
+    cq.exporters.export(solid, os.path.join(OUT, "segno_floor_rail_spacer.stl"))
+    return step
+
+
 def build_als_sleeve_step():
     import cadquery as cq
     step = os.path.join(OUT, "segno_als_sleeve.step")
@@ -8042,8 +8067,8 @@ def report():
       f"segments, {RAIL_W:.0f} mm wide, ride height {RIDE_H:.1f} mm")
     _nscr = sum(len(on) for *_x, on in _seg)
     P(f"  material      : solid black TPU 95A, one part; each of the {_nscr} screws "
-      f"has a washer under the head and an M3 {RAIL_SPACER[0]:g}x{RAIL_SPACER[1]:g} "
-      f"metal spacer through the rail (front M3x{RAIL_COLLAR_SCREW:g} into the "
+      f"has a washer under the head and a printed PETG {RAIL_SPACER[0]:g}x{RAIL_SPACER[1]:g} "
+      f"spacer through the rail (front M3x{RAIL_COLLAR_SCREW:g} into the "
       f"sleds, rear anchors M3x{RAIL_ANCHOR_SCREW:g} with a nut)")
     P(f"  floor bores   : {len(base_foot_xy())} (the rear rail's anchors -- the front "
       f"pair ride the pedestals' own chassis screws and add none)")
@@ -8638,6 +8663,7 @@ def build_quote_packages(with_step=True, with_pdf=True, tiles_only=False):
         # out/ and never handed to anyone. The gate below is what keeps the next
         # printed part from doing the same.
         printed += [f"segno_floor_rail_{r}_{i}" for r, i, *_ in floor_rail_segments()]
+        printed += ["segno_floor_rail_spacer"]   # one per rail screw (SEG-205)
         printed += ["segno_lid_prop"]
         printed += ["segno_als_sleeve"]       # ambient light sensor sleeve (#1564)
         # Calibration jigs and the purchased encoder knob are not manufactured parts.
@@ -9279,6 +9305,9 @@ def main(argv):
                   f"out/segno_floor_rail_*.step (+ .stl)")
             for stem, length, nscrew in rails:
                 print(f"   {stem:34s} {length:6.1f} mm, {nscrew} screws")
+            rsp = build_rail_spacer_step()
+            print(f"Floor rail spacers (3D print PETG, x{sum(n for *_x, n in rails)}): out/"
+                  + os.path.basename(rsp) + " (+ .stl)")
             tw = build_screen7_tower_step()
             print("7in screen support tower (3D print, x1): out/" + os.path.basename(tw) + " (+ .stl)")
             for sp16 in build_screen16_stand_steps():

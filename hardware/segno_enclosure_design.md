@@ -564,14 +564,17 @@ mineral grit, which grips well and would score a stage floor. Ride height is
 
 **A screw never clamps the rubber.** Rubber under a screw head creeps, the clamp
 relaxes, and the pedal collars above would work loose. Every rail screw therefore
-runs through a compression limiter: a round M3 metal spacer (5 OD × 3) through
-the rail, from a black M3 washer (3.45 × 8 × 0.8) under the head up to the floor.
-The head clamps head → washer → spacer → floor, all metal. The washer sits
+runs through a compression limiter: a printed PETG spacer (5 OD × 3, 3.4 bore)
+through the rail, from a black M3 washer (3.45 × 8 × 0.8) under the head up to
+the floor. The head clamps head → washer → spacer → floor, and no rubber. The
+spacer is printed because no shop here sells a metal M3 5 × 3 (owner call); hard
+PETG keeps the clamp off the rubber but gives a little under a tight screw, so
+the rail screws are snugged, not torqued. The washer sits
 0.1 mm under the TPU ledge around the spacer, so when the console is lifted the
 rail hangs on its washers (owner call). The head sits in a Ø8.4 pocket open to
 the ground, 2.25 mm above it. A first version stacked three washers in a
 top-face pocket; its only ledge was under the washers, so nothing held the rail
-on. The cost is 40 spacers and 40 washers.
+on. The cost is 40 printed spacers and 40 washers.
 
 **Width is set by the floor.** `dxf_base_bores()` used to list
 82 of the plate's 114 bores — it never knew about `board_mounts()` — so every

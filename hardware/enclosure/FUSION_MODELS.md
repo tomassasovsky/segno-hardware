@@ -607,7 +607,7 @@ rounded values fail `transform2` validation (the rotation must be exactly orthog
   ground face and a spacer bore through; no channel and no strip. In Segno
   Loopstation the twelve TPU segments replace the PETG bodies and strips, each
   imported from its STEP. Each rail screw carries one M3 washer under the head
-  and an M3 5 × 3 metal spacer through the rail in the hardware groups. The
+  and a printed PETG 5 × 3 spacer through the rail in the hardware groups. The
   entry below still describes the PETG-and-neoprene version.
 - **Floor rails** (`floor_rails`, root, populated only — printed parts, not sheet
   metal): the REAL geometry, 24 bodies in one non-parametric base feature named
