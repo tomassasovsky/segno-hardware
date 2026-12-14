@@ -6419,12 +6419,10 @@ def _rail_solid(length, screws_local, pockets_local=()):
     At each screw, from the ground: the pocket for the head and its washer
     (RAIL_CBORE_D x RAIL_CBORE_H), then the metal spacer's bore through the TPU
     ledge to the top face. The washer under the head sits 0.1 mm under that
-    ledge, so the rail hangs on it and the screw clamps metal only. Print FLOOR
-    FACE DOWN (z = RAIL_T on the bed; the files keep this frame, so the slicer
-    turns them over): the spacer bore starts at the bed and the head pocket opens
-    upward, so nothing overhangs. Ground face down, the ledge would be an
-    unsupported ring over each head pocket. The buck pockets then open onto the
-    bed and their roofs bridge 8.4 mm, which needs no support.
+    ledge, so the rail hangs on it and the screw clamps metal only. Print GROUND
+    FACE DOWN with supports (owner call): the face that slides on a stage is the
+    bed face, and the ledge over each head pocket is supported from the bed
+    inside the pocket. The buck pockets open upward and need none.
     """
     import cadquery as cq
     body = _rail_rrect(cq, length, RAIL_W, RAIL_T)
