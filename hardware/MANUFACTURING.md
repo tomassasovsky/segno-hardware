@@ -668,7 +668,7 @@ finished stack, actual insert depth and screw-tip clearance. Rows marked
 | Lid → base | **18 M3 ISO 7380-1 button-head screws, 9 front OD7 washers and 9 rear OD12 / ID3.2 / 1 mm washer references** | Nine front plus nine rear, into owner-tapped M3 pilots. M3×8 is a nominal reference; confirm length, engagement and screw-tip clearance against the revised shim/washer stack. Rear washer procurement and angular seating remain conditional. No clinch nuts. |
 | Front lid lip → base, between painted bearing faces | **9 fitted solid-metal shim packs**, layer quantity depends on finished gaps | Stainless, OD6.90–7.00 / ID4.0–4.2 mm. Fit after coating with the lid freely seated; nominal 1.10 mm STEP thickness is reference only. Check face alignment and bearing, then record thicknesses and stations 1–9. Use edge-only retention, without coating removal or adhesive in the bearing stack. |
 | Support-beam foot → base | **9 M4 screws, 9 nuts and washer sets; measure before ordering** | The beam's foot, through depth-slotted holes, one at each of the lid's nine front screw stations (#1090): each interior pedal gap plus one outboard of each end pedal. Bare metal stack is **3.6 mm**; add both parts' coating, washers and the selected nut. Nuts are under the floor. Check that the ends and hardware remain above the rails' floor-contact plane. |
-| Screen stands → base | **14 M3 screws and 14 M3 DIN 9021 washers (Ø9); confirm length before ordering** | Six for the 7-inch tower and four for each 15.6-inch stand. Each passes a Ø9 washer, **5 mm of printed flange, 0–3.0 mm of shims** (1.0 nominal) and the 2 mm base's M3 threads. The flange holes are Ø5.5 float holes, so the washer is what bears. M3×10 covers the full shim range; verify engagement and tip clearance after coating. |
+| Screen stands → base | **14 black M3 button-head screws, picked per stand from the table below, with one Ø10 × 1.0 aluminium washer or black 8 × 0.8 washers under the head** | Six for the 7-inch tower and four for each 15.6-inch stand, into M3 threads tapped in the 2 mm base. Under the head: washers + 5 mm printed flange + that stand's shims. The screw has to grip 1.6–2.0 mm of the 2 mm floor and **never stick out under it** (owner call), so the length follows the shim stack. Set the shims first, then pick from the table. The flange holes are Ø5.5 float holes, so a washer is what bears. |
 | 15.6-inch pads + deck → towers | **4 M3×12 ISO 7380 button-head screws and 4 M3 heat-set inserts** (the sleds' 5.0 mm long ×5.0 mm OD) | Two per tower (#1867), down through the pad and the 2 mm deck into Ø4.5 ×6.0 mm pilots at the top of the tower's insert bosses, with a Ø3.4 clearance below each pilot. The head sinks in a Ø6.2 ×2.3 mm counterbore, the floor rails' own, so it stays under the monitor's flat back. Under the head: 5.5 mm of pad + 2.0 mm of deck, so M3×12 engages 4.5 mm of the 5 mm insert. Set the inserts flush with the tower top. Same count as the splice joint these replace. |
 | 15.6-inch monitor → deck | **2 M4×8 screws and 2 M4 DIN 125 washers (4.3 × 9 × 0.8); measure the thread depth before ordering** | One horizontal pair at 75 mm pitch, up from under the aluminium deck (#1867). The holes are **fixed** Ø4.8 clearance (#1070). The deck and both towers move as one platform on the towers' ±1.25 mm floor float holes. Stack under the monitor: washer 0.8 + deck 2.0 = 2.8 mm, so M4×8 engages about 5.2 mm; the M4×16 of the PETG deck is far too long now. The reference model's 6 mm blind holes were not measured, so check the monitor's real thread depth first. |
 | 7-inch monitor → tower | **4 M3×8 screws and 4 M3 heat-set inserts** (5.0 mm long ×5.0 mm OD, the sleds' insert) | One per tab, through the module's Ø3.1 tabs (1.7 mm) into Ø4.5 ×6.0 mm pilots in Ø10.5 bosses (#1070). Below the insert there is a Ø3.4 clearance, so a longer screw passes rather than self-tapping. Set each insert flush with the boss top: a proud insert holds the glass off the lid. |
@@ -681,6 +681,29 @@ finished stack, actual insert depth and screw-tip clearance. Rows marked
 | Central lid prop → base | **2 M4 fixing sets; measure before ordering** | Use the existing two floor stations. Include printed tongue thickness, coating, washers and nut in the stack; verify underside clearance. Fit top felt after measuring the finished lid gap. |
 | Encoder / ring assembly | **1 matching EC11 bushing nut and washer; supplied knob retaining hardware** | The EC11 nut clamps the centre disc into the holder; the holder's outer land is glued to the faceplate underside. Verify this assembled retention and the knob's underside relief. Fusion deliberately uses the owner's PR #990 Ø80 board without mounting holes, as recorded in `enclosure/FUSION_MODELS.md`; the checked-in Ø68/three-hole PCB is a different revision. Reconcile the electronics order with that chosen revision; no three-M3-screw set is implied for the native assembly. |
 | Chassis bonding | **1 M6 stud fixing set**, with the nuts, locking washers, lugs and straps required by the agreed bonding arrangement | Select the complete stack and its length against the actual lug arrangement and verify continuity. The connector shells sit on the painted rear wall and reach chassis ground through the board (H1); there is no rear-panel bond since #1088. Do not add parallel grounding connections by assumption. |
+
+**Screen stand screws by shim stack.** One row per stand, by the total shim
+under it. All lengths are already bought for other joints.
+
+| Shims (mm) | Screw | Under the head | Into the floor |
+|---|---|---|---|
+| 0.0 | M3×8 | 1 aluminium | 2.0 |
+| 0.2 | M3×8 | 1 black | 2.0 |
+| 0.4 | M3×10 | 1 aluminium + 2 black | 2.0 |
+| 0.6 | M3×10 | 3 black | 2.0 |
+| 0.8 | M3×10 | 3 black | 1.8 |
+| 1.0 (nominal) | M3×10 | 3 black | 1.6 |
+| 1.2 | M3×10 | 1 aluminium + 1 black | 2.0 |
+| 1.4 | M3×10 | 2 black | 2.0 |
+| 1.6 | M3×10 | 2 black | 1.8 |
+| 1.8 | M3×10 | 2 black | 1.6 |
+| 2.0 | M3×10 | 1 aluminium | 2.0 |
+| 2.2 | M3×10 | 1 black | 2.0 |
+| 2.4 | M3×10 | 1 black | 1.8 |
+| 2.6 | M3×10 | 1 black | 1.6 |
+| 2.8 | M3×12 | 3 black | 1.8 |
+| 3.0 | M3×12 | 3 black | 1.6 |
+
 
 The split CLEAR/BANK joints add eight screws and eight inserts to the previous
 console mounting arrangement. No long through-screws are required.
