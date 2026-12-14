@@ -1,6 +1,6 @@
 """Floor rails — the supports that carry a stomp (issue #1019).
 
-THREE printed PETG rails, each holding a self-adhesive solid neoprene strip, on
+THREE rails of solid printed TPU (SEG-205; PETG with a neoprene strip before), on
 screw rows the floor already had. 96 MPa and 3.3 mm at a 1 kN stomp, against a
 Boss RC-600's 401 MPa and 1.8 mm measured in the same model.
 
@@ -164,32 +164,46 @@ class RailLayout(unittest.TestCase):
                                     or a1 < b0 or b1 < a0)
 
 
-class Strip(unittest.TestCase):
+class TpuRail(unittest.TestCase):
+    """One TPU part per segment. The screws clamp metal, never the rubber."""
 
-    def test_the_strip_reaches_the_floor(self):
-        proud = enclosure.TAPE_T - enclosure.RAIL_CH_D
-        self.assertGreater(proud, 0.5, 'the rubber has to touch the ground')
-        self.assertAlmostEqual(enclosure.RIDE_H, enclosure.RAIL_T + proud, places=9)
+    def test_the_rail_is_the_whole_ride_height(self):
+        self.assertAlmostEqual(enclosure.RIDE_H, enclosure.RAIL_T, places=9)
 
-    def test_the_channel_captures_the_strip_rather_than_gluing_it(self):
-        self.assertLess(enclosure.RAIL_CH_W, enclosure.TAPE_W)
-        self.assertGreaterEqual((enclosure.RAIL_W - enclosure.RAIL_CH_W) / 2.0, 0.8)
+    def test_the_clamp_is_metal_only(self):
+        """Rubber under a screw head creeps and the joint goes loose. The washer
+        pocket is deeper than the stack, so the head clamps washers to the floor
+        and the TPU ledge under the stack never takes load."""
+        stack = enclosure.RAIL_STACK_N * enclosure.RAIL_WASHER[2]
+        self.assertGreater(enclosure.RAIL_STACK_H, stack)
+        self.assertLessEqual(enclosure.RAIL_STACK_H - stack, 0.2,
+                             'the rail would rattle on its washers')
 
-    def test_the_screw_head_stays_out_of_the_channel(self):
-        """So the strip runs over it unbroken and never needs punching."""
-        over = enclosure.RAIL_T - enclosure.RAIL_CH_D - enclosure.RAIL_CBORE_H
-        self.assertGreaterEqual(over, 1.5)
-        self.assertGreater(enclosure.RAIL_CBORE_D, enclosure.D_M3_METAL)
+    def test_the_ledge_hangs_the_rail_on_its_washers(self):
+        """Nothing else holds the rail to the floor."""
+        self.assertGreater(enclosure.RAIL_STACK_D, enclosure.RAIL_WASHER[1])
+        self.assertLess(enclosure.RAIL_CBORE_D, enclosure.RAIL_WASHER[1] - 1.0)
+        self.assertGreater(enclosure.RAIL_CBORE_D, 5.7 + 0.4)   # ISO 7380 M3 head
 
-    def test_one_twenty_foot_roll_covers_the_set(self):
-        """Quoted to the CHANNEL, not to the segment's span: the span over-orders
-        by one joint per segment."""
-        need = sum(enclosure._rail_print(a, b)[1] - 2 * enclosure.RAIL_END_INSET
-                   for _n, _k, a, b, _o in enclosure.floor_rail_segments())
-        self.assertLess(need, 20 * 304.8)
-        self.assertGreater(need, 6 * 304.8,
-                           'this got much shorter when the rails went to three rows; '
-                           'check the roll length is still the right thing to buy')
+    def test_the_head_stays_inside_the_rubber(self):
+        up = (enclosure.RAIL_T - enclosure.RAIL_STACK_N * enclosure.RAIL_WASHER[2]
+              - 1.65)
+        self.assertGreaterEqual(up, 2.0)
+
+    def test_the_printed_segment_has_its_pockets(self):
+        """Volume of one standard front segment against the same block with
+        RAIL_STACK and head pockets cut by hand."""
+        name, k, a, b, on = next(s for s in enclosure.floor_rail_segments()
+                                 if s[0] == 'front_a')
+        start, length = enclosure._rail_print(a, b)
+        solid = enclosure._rail_solid(length, [(x - start, 0.0) for x in on])
+        import cadquery as cq
+        block = enclosure._rail_rrect(cq, length, enclosure.RAIL_W,
+                                      enclosure.RAIL_T).val().Volume()
+        r = lambda d: math.pi * (d / 2.0) ** 2
+        per = (r(enclosure.RAIL_STACK_D) * enclosure.RAIL_STACK_H
+               + r(enclosure.RAIL_CBORE_D) * (enclosure.RAIL_T - enclosure.RAIL_STACK_H))
+        self.assertAlmostEqual(solid.Volume(), block - len(on) * per, delta=1.0)
 
 
 class NoBottomVents(unittest.TestCase):

@@ -555,23 +555,27 @@ them lining up with anything, and sixty heights to keep coplanar. Five
 screw rows and the rear anchor row. The front pair ride screws the floor already
 had, so between them the rails add eight bores and no more.
 
-Each rail is a printed PETG body, **21 mm wide** and 6 mm thick, with an
-18.85 × 1.5 mm channel in its floor face holding a **19.05 × 3.2 mm self-adhesive
-solid neoprene strip** (3/4" × 1/8"). Two things about that strip are not
-negotiable. It is **smooth**: every adhesive tape stocked locally is mineral grit,
-which grips beautifully and would score a stage floor. And it is **3.2 mm**: at
-the 0.5–1 mm of a grip tape a bonded rubber layer is stiff in compression and
-contributes nothing but friction. The channel is 0.2 mm under the strip and
-shallower than it, so the rubber is captured between two walls and still stands
-1.7 mm proud to reach the floor. Adhesive holds it during handling; it is not in
-the load path. Ride height is 7.7 mm.
+Each rail is **one printed part in solid black TPU 95A**, 21 mm wide and 7.7 mm
+thick (SEG-205). Until then it was a PETG body with a channel holding a
+self-adhesive solid neoprene strip; the owner asked for one part, and TPU is both
+the body and the foot. It is **smooth**: every adhesive tape stocked locally is
+mineral grit, which grips well and would score a stage floor. Ride height is
+7.7 mm, as before.
 
-**Width is set by the floor, not by the strip.** `dxf_base_bores()` used to list
+**A screw never clamps the rubber.** Rubber under a screw head creeps, the clamp
+relaxes, and the pedal collars above would work loose. Every rail screw therefore
+has a compression limiter made of parts already in the kit: three black M3
+washers (3.45 × 8 × 0.8) in a pocket in the rail's top face. The head clamps
+head → washers → floor, all metal. The pocket is 0.1 mm deeper than the stack,
+so the TPU ring under the bottom washer only hangs the rail on it. The head sits
+in its own Ø6.2 pocket, 3.65 mm above the ground. The cost is 120 washers.
+
+**Width is set by the floor.** `dxf_base_bores()` used to list
 82 of the plate's 114 bores — it never knew about `board_mounts()` — so every
 clearance figure derived from it was wrong, and a middle row was once proposed
 straight over the console board's rear standoffs on the strength of it. With the
 real list the rear row clears its nearest screen-stand bore by 3.5 mm at 21 mm
-wide, 2.0 at 24 and 0.5 at 27. The strip drops from 1" to 3/4" to suit.
+wide, 2.0 at 24 and 0.5 at 27.
 
 **There are three rows because there is no room for a fourth.** The middle of the
 plate is occupied at v = 181.28, 205, 206.22, 229.25, 236, 246.10 and 252.75 —
@@ -594,9 +598,7 @@ the screw pattern repeats instead of drifting 5.2 mm a segment as it did across 
 830 mm span. Ends are **square** with a 1 mm corner break, and segments **butt**:
 `RAIL_JOINT` is 0.5 mm of print tolerance, not a visible gap. Both reverse earlier
 calls — full-round stadium ends and a 3 mm gap made each row read as sixteen
-lozenges rather than three lines. Square ends also let the strip be a plain
-scissors cut that fills the channel corner to corner; the stadium left a 12.6 mm
-radius unfilled at every end. The set needs 2,385 mm of strip.
+lozenges rather than three lines.
 
 Sameness is measured on the **printed** part, not the span it occupies. Taking the
 joint off only the ends a segment shares with a neighbour reads as the obvious way

@@ -602,6 +602,12 @@ rounded values fail `transform2` validation (the rotation must be exactly orthog
      had 0 windows and 15 slots — both cutters had been built facing the wrong
      way, and the solid was still valid, still the right size, and still passed
      every bounding-box test.
+- **Floor rails, out of date since SEG-205.** The generator now makes each
+  segment one solid TPU part, 7.7 mm thick, with a washer pocket in its top face
+  and a head pocket in its ground face at every screw; there is no channel and no
+  strip. The Fusion documents below still hold the PETG-and-neoprene version.
+  Rebuild `floor_rails` from `_rail_solid()` the same way, as 12 bodies, and put
+  three M3 washers under each rail screw head in the hardware groups.
 - **Floor rails** (`floor_rails`, root, populated only — printed parts, not sheet
   metal): the REAL geometry, 24 bodies in one non-parametric base feature named
   `ISSUE_1019_FLOOR_ROWS` — the 12 printed PETG segments with their square ends,
