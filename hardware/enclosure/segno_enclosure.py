@@ -939,20 +939,23 @@ FOOT_HEAD_D = 9.0    # maximum assumed top screw/washer envelope; verify hardwar
 #   these rails        52 MPa,  0.23 mm                             2465 N
 #
 # A screw must never clamp rubber: it creeps, the clamp relaxes and the pedal
-# collars above work loose. So every rail screw gets a COMPRESSION LIMITER made of
-# parts already in the kit: three M3 washers stacked in a pocket in the rail's top
-# face. The head clamps head -> washers -> floor, all metal, and the TPU around the
-# stack carries no clamp at all. The pocket is a hair deeper than the stack, so
-# the TPU ledge under it only hangs the rail on the bottom washer (no screw holds
-# the rail otherwise; it would drop off when the console is lifted).
+# collars above work loose. So every rail screw runs through a COMPRESSION
+# LIMITER: a round M3 metal spacer through the rail, from a washer under the head
+# up to the floor plate. The head clamps head -> washer -> spacer -> floor, all
+# metal. The rail is held by a TPU ledge that sits ON that washer, 0.1 mm clear of
+# it (owner call): lift the console and the rail hangs on the washers. The head
+# sits up in its pocket, clear of the ground. An earlier stack of three washers in
+# a top-face pocket left the only ledge UNDER the washers, so nothing held the
+# rail on.
 RAIL_W    = 21.0              # NOT wider: see below
 RAIL_T    = 7.7               # solid TPU, floor plate to ground: the ride height
 RAIL_WASHER = (3.45, 8.0, 0.8)   # black zinc M3, the kit's own (ID, OD, thickness)
-RAIL_STACK_N = 3              # washers per screw: 2.4 mm of metal under the head
-RAIL_STACK_D = RAIL_WASHER[1] + 0.1   # snug: the TPU grips the stack, so it stays
-                                      # in while the rail is flipped onto the floor
-RAIL_STACK_H = RAIL_STACK_N * RAIL_WASHER[2] + 0.1   # 0.1 clear: hung, not clamped
-RAIL_CBORE_D = 6.2            # the head's pocket, open to the ground face
+RAIL_SPACER = (5.0, 3.0)      # round M3 metal spacer, OD x length: the clamp path
+RAIL_SPACER_HOLE = RAIL_SPACER[0] + 0.4   # the spacer's bore through the ledge
+RAIL_CBORE_D = RAIL_WASHER[1] + 0.4       # head + washer pocket, open to the ground
+RAIL_CBORE_H = RAIL_T - RAIL_SPACER[1] + 0.1   # 0.1 above the washer: hung, not clamped
+RAIL_ANCHOR_SCREW = 12.0      # rear anchors: ISO 7380 M3x12, nut inside the console
+RAIL_COLLAR_SCREW = 10.0      # front rails: ISO 7380 M3x10 into the sleds' 5 mm inserts
 RAIL_JOINT     = 0.5          # segments BUTT. A 3 mm gap made each row read as four
                               # rectangles rather than one line (owner call); 0.5 is
                               # print tolerance, not a design feature
@@ -2295,19 +2298,30 @@ def _check(strict_board_mount=True):
     # the geometry is gated rather than assumed: the screw clamp has to be metal
     # only, the head has to stay inside the rubber, the rail has to sit clear of
     # the bend relief, and no segment may hold one screw.
-    assert RAIL_STACK_H > RAIL_STACK_N * RAIL_WASHER[2], (
-        "RAIL: the washer pocket is no deeper than the stack -- the TPU ledge would "
-        "be clamped, and rubber under a screw head creeps loose")
-    assert RAIL_STACK_D > RAIL_WASHER[1] and RAIL_CBORE_D < RAIL_WASHER[1] - 1.0, (
+    assert RAIL_CBORE_H > RAIL_T - RAIL_SPACER[1], (
+        "RAIL: the head pocket stops at the washer -- the TPU ledge would be "
+        "clamped, and rubber under a screw head creeps loose")
+    assert RAIL_CBORE_H - (RAIL_T - RAIL_SPACER[1]) <= 0.2, (
+        "RAIL: the rail would rattle on its washers")
+    assert RAIL_SPACER_HOLE < RAIL_WASHER[1] - 1.5, (
         "RAIL: the ledge that hangs the rail on its washers is gone")
-    _head_up = RAIL_T - RAIL_STACK_N * RAIL_WASHER[2] - 1.65    # ISO 7380 M3, k 1.65
+    assert RAIL_SPACER_HOLE > RAIL_SPACER[0] and RAIL_CBORE_D > RAIL_WASHER[1], (
+        "RAIL: the spacer or the washer does not fit its bore")
+    _head_up = RAIL_T - RAIL_SPACER[1] - RAIL_WASHER[2] - 1.65   # ISO 7380 M3, k 1.65
     assert _head_up >= 2.0, (
         f"RAIL: the M3 head stands {_head_up:.2f} mm off the ground; it has to stay "
         "well inside the rubber")
-    assert RAIL_CBORE_D > 5.7 + 0.4, "RAIL: the head pocket does not clear the head"
+    _under = RAIL_WASHER[2] + RAIL_SPACER[1] + T          # head to the floor's top
+    _grip = _under + RAIL_WASHER[2] + 4.0                   # + washer + DIN 985 m 4
+    assert RAIL_ANCHOR_SCREW - _grip >= 1.0, (
+        f"RAIL: an M3x{RAIL_ANCHOR_SCREW:g} anchor leaves "
+        f"{RAIL_ANCHOR_SCREW-_grip:.1f} mm past the nut")
+    assert 4.0 <= RAIL_COLLAR_SCREW - _under <= 5.0, (
+        f"RAIL: an M3x{RAIL_COLLAR_SCREW:g} engages {RAIL_COLLAR_SCREW-_under:.1f} mm "
+        "of the sled's 5 mm insert")
     for _n, *_r in floor_rail_lines():
-        _wall = RAIL_W/2.0 - abs(_rail_screw_dy(_n)) - RAIL_STACK_D/2.0
-        assert _wall >= 3.0, f"RAIL {_n}: {_wall:.2f} mm of TPU beside a washer stack"
+        _wall = RAIL_W/2.0 - abs(_rail_screw_dy(_n)) - RAIL_CBORE_D/2.0
+        assert _wall >= 3.0, f"RAIL {_n}: {_wall:.2f} mm of TPU beside a screw pocket"
     _BDl = D - 2*T
     for name, v, u0, u1, screws in floor_rail_lines():
         assert v - RAIL_W/2.0 >= RAIL_EDGE_MIN and v + RAIL_W/2.0 <= _BDl - RAIL_EDGE_MIN, (
@@ -6402,23 +6416,20 @@ def _rail_solid(length, screws_local, pockets_local=()):
     full-round stadium). Segments butt: RAIL_JOINT is print tolerance, not a
     visible gap, because a 3 mm gap made each row read as four rectangles.
 
-    At each screw, from the top: the washer-stack pocket (RAIL_STACK_D x
-    RAIL_STACK_H), the M3 clearance through the ledge under it, and the head's
-    pocket open to the ground, up to the stack pocket's floor. The head bears on
-    the bottom washer's middle; the TPU ring left under that washer's rim is the
-    ledge that hangs the rail, 0.1 mm clear of it. Print GROUND FACE DOWN: every step then faces up,
-    nothing overhangs, and the face that slides on a stage is the bed face.
+    At each screw, from the ground: the pocket for the head and its washer
+    (RAIL_CBORE_D x RAIL_CBORE_H), then the metal spacer's bore through the TPU
+    ledge to the top face. The washer under the head sits 0.1 mm under that
+    ledge, so the rail hangs on it and the screw clamps metal only. Print GROUND
+    FACE DOWN: every step then faces up, nothing overhangs, and the face that
+    slides on a stage is the bed face.
     """
     import cadquery as cq
     body = _rail_rrect(cq, length, RAIL_W, RAIL_T)
     for x, y in screws_local:
-        body = body.cut(cq.Workplane("XY").center(x, y)      # M3 clearance, through
-                        .circle(D_M3_METAL/2.0).extrude(RAIL_T + 1))
-        body = body.cut(cq.Workplane("XY").center(x, y)      # head, from the ground
-                        .circle(RAIL_CBORE_D/2.0).extrude(RAIL_T - RAIL_STACK_H))
-        body = body.cut(cq.Workplane("XY").center(x, y)      # the washer stack
-                        .circle(RAIL_STACK_D/2.0).extrude(RAIL_STACK_H + 1)
-                        .translate((0, 0, RAIL_T - RAIL_STACK_H)))
+        body = body.cut(cq.Workplane("XY").center(x, y)      # spacer bore, through
+                        .circle(RAIL_SPACER_HOLE/2.0).extrude(RAIL_T + 1))
+        body = body.cut(cq.Workplane("XY").center(x, y)      # head + washer, from the ground
+                        .circle(RAIL_CBORE_D/2.0).extrude(RAIL_CBORE_H))
     for x, y in pockets_local:                            # buck bolt heads (#1088)
         body = body.cut(cq.Workplane("XY").center(x, y)
                         .circle(RAIL_POCKET_D/2.0)
@@ -8029,8 +8040,10 @@ def report():
     P(f"Floor rails     : {len(floor_rail_lines())} rails, {len(_seg)} printed "
       f"segments, {RAIL_W:.0f} mm wide, ride height {RIDE_H:.1f} mm")
     _nscr = sum(len(on) for *_x, on in _seg)
-    P(f"  material      : solid black TPU 95A, one part; {RAIL_STACK_N} M3 washers "
-      f"under each of the {_nscr} screw heads ({RAIL_STACK_N*_nscr} washers)")
+    P(f"  material      : solid black TPU 95A, one part; each of the {_nscr} screws "
+      f"has a washer under the head and an M3 {RAIL_SPACER[0]:g}x{RAIL_SPACER[1]:g} "
+      f"metal spacer through the rail (front M3x{RAIL_COLLAR_SCREW:g} into the "
+      f"sleds, rear anchors M3x{RAIL_ANCHOR_SCREW:g} with a nut)")
     P(f"  floor bores   : {len(base_foot_xy())} (the rear rail's anchors -- the front "
       f"pair ride the pedestals' own chassis screws and add none)")
     P(f"  bottom vents  : none. The floor is solid; the openings are in the side "

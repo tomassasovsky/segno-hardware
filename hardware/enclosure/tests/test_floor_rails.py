@@ -171,28 +171,40 @@ class TpuRail(unittest.TestCase):
         self.assertAlmostEqual(enclosure.RIDE_H, enclosure.RAIL_T, places=9)
 
     def test_the_clamp_is_metal_only(self):
-        """Rubber under a screw head creeps and the joint goes loose. The washer
-        pocket is deeper than the stack, so the head clamps washers to the floor
-        and the TPU ledge under the stack never takes load."""
-        stack = enclosure.RAIL_STACK_N * enclosure.RAIL_WASHER[2]
-        self.assertGreater(enclosure.RAIL_STACK_H, stack)
-        self.assertLessEqual(enclosure.RAIL_STACK_H - stack, 0.2,
+        """Rubber under a screw head creeps and the joint goes loose. The head
+        pocket runs 0.1 mm past the washer, so the head clamps washer and spacer
+        to the floor and the TPU ledge above the washer never takes load."""
+        washer_top = enclosure.RAIL_T - enclosure.RAIL_SPACER[1]
+        self.assertGreater(enclosure.RAIL_CBORE_H, washer_top)
+        self.assertLessEqual(enclosure.RAIL_CBORE_H - washer_top, 0.2,
                              'the rail would rattle on its washers')
 
     def test_the_ledge_hangs_the_rail_on_its_washers(self):
-        """Nothing else holds the rail to the floor."""
-        self.assertGreater(enclosure.RAIL_STACK_D, enclosure.RAIL_WASHER[1])
-        self.assertLess(enclosure.RAIL_CBORE_D, enclosure.RAIL_WASHER[1] - 1.0)
-        self.assertGreater(enclosure.RAIL_CBORE_D, 5.7 + 0.4)   # ISO 7380 M3 head
+        """The ledge sits ON the washer under the head, so lifting the console
+        lifts the rails with it. The first TPU design had its ledge under the
+        washers and nothing held the rail on."""
+        self.assertLess(enclosure.RAIL_SPACER_HOLE, enclosure.RAIL_WASHER[1] - 1.5)
+        self.assertGreater(enclosure.RAIL_SPACER_HOLE, enclosure.RAIL_SPACER[0])
+        self.assertGreater(enclosure.RAIL_CBORE_D, enclosure.RAIL_WASHER[1])
 
     def test_the_head_stays_inside_the_rubber(self):
-        up = (enclosure.RAIL_T - enclosure.RAIL_STACK_N * enclosure.RAIL_WASHER[2]
-              - 1.65)
+        up = (enclosure.RAIL_T - enclosure.RAIL_SPACER[1]
+              - enclosure.RAIL_WASHER[2] - 1.65)
         self.assertGreaterEqual(up, 2.0)
 
+    def test_the_screws_reach(self):
+        """Rear anchors pass the nut; front screws engage the sled's 5 mm insert
+        without bottoming."""
+        under = (enclosure.RAIL_WASHER[2] + enclosure.RAIL_SPACER[1]
+                 + enclosure.T)
+        grip = under + enclosure.RAIL_WASHER[2] + 4.0      # DIN 985 M3, m 4
+        self.assertGreaterEqual(enclosure.RAIL_ANCHOR_SCREW - grip, 1.0)
+        self.assertGreaterEqual(enclosure.RAIL_COLLAR_SCREW - under, 4.0)
+        self.assertLessEqual(enclosure.RAIL_COLLAR_SCREW - under, 5.0)
+
     def test_the_printed_segment_has_its_pockets(self):
-        """Volume of one standard front segment against the same block with
-        RAIL_STACK and head pockets cut by hand."""
+        """Volume of one standard front segment against the same block with the
+        head pocket and spacer bore cut by hand."""
         name, k, a, b, on = next(s for s in enclosure.floor_rail_segments()
                                  if s[0] == 'front_a')
         start, length = enclosure._rail_print(a, b)
@@ -201,8 +213,8 @@ class TpuRail(unittest.TestCase):
         block = enclosure._rail_rrect(cq, length, enclosure.RAIL_W,
                                       enclosure.RAIL_T).val().Volume()
         r = lambda d: math.pi * (d / 2.0) ** 2
-        per = (r(enclosure.RAIL_STACK_D) * enclosure.RAIL_STACK_H
-               + r(enclosure.RAIL_CBORE_D) * (enclosure.RAIL_T - enclosure.RAIL_STACK_H))
+        per = (r(enclosure.RAIL_CBORE_D) * enclosure.RAIL_CBORE_H
+               + r(enclosure.RAIL_SPACER_HOLE) * (enclosure.RAIL_T - enclosure.RAIL_CBORE_H))
         self.assertAlmostEqual(solid.Volume(), block - len(on) * per, delta=1.0)
 
 
