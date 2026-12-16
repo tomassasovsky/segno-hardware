@@ -47,6 +47,8 @@ class ConsoleRingTest(unittest.TestCase):
             self.assertLess(part.cut(chamber, *walls).Volume(), 1e-6)
             self.assertGreater(part.intersect(chamber).Volume(), 10.0)
             self.assertLess(part.cut(lens).Volume(), 1e-6)
+            # control: in the plain lens the same volume is open
+            self.assertGreater(part.cut(*walls).Volume(), 10.0)
         # below the taper the neck is as it was, clear of the carrier's joints
         foot = ring.annulus(r_in + 1.0, r_in, ring.NECK_BOTTOM, ring.NECK_TAPER_Z)
         self.assertLess(lens.intersect(foot).Volume(), 1e-6)

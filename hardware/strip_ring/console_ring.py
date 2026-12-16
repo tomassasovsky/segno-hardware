@@ -91,7 +91,9 @@ NECK_BOTTOM = -13.2                # the diffuser neck's lower end
 # press runs up the 0.8 mm neck and across the 0.8 mm face to the flange on the
 # cup's shelf. Both ends of the face met their walls at sharp corners, the peak of
 # that bending. The neck now thickens toward the face and both corners are filled;
-# an axisymmetric FE puts the peak at 58 % of the old lens's for the same press.
+# an axisymmetric linear FE (straight push on the seat, flange held by the shelf,
+# peak averaged over 0.4 mm) puts the peak at 58 % of the old lens's; the numbers
+# are in segno-hardware PR 27.
 # All of it is inside the light chamber: the face keeps its thickness between the
 # fills, and every face that meets the lid, cup, retainer or carrier is unchanged.
 LENS_FACE_T = 0.8
@@ -179,7 +181,7 @@ def diffuser():
     lens = lens.fuse(annulus(35.4, LENS_BORE_R, UNDER - 1.2, UNDER))
     lens = lens.cut(annulus(CHAMBER_R_OUT, CHAMBER_R_IN, UNDER - 1.21, -LENS_FACE_T))
     entrance = (cq.Workplane("XZ")
-                .polyline([(32.6, UNDER - 1.21), (33.41, UNDER - 1.21), (32.6, UNDER - 0.40)])
+                .polyline([(CHAMBER_R_OUT, UNDER - 1.21), (33.41, UNDER - 1.21), (CHAMBER_R_OUT, UNDER - 0.40)])
                 .close().revolve().val())
     lens = lens.cut(entrance)
     neck = annulus(CHAMBER_R_IN, LENS_BORE_R, NECK_BOTTOM, UNDER)

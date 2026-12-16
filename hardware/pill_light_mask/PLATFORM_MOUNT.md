@@ -121,7 +121,7 @@ these small structural pieces. Use the printer's matching PLA material profile.
 | `pill_top_mount_fit_sample_cover.stl` | Black PLA | Solid top face down, jaws up |
 | `pill_top_mount_base.stl` | Black PLA | Floor down, open side up |
 | `pill_top_mount_cover.stl` | Black PLA | Bezel face down, cavity and jaws up |
-| `tall_pill_diffuser.stl` | White PLA | Reuse existing; flange down if replacing |
+| `tall_pill_diffuser.stl` | White PETG | Reuse existing; flange down if replacing |
 
 The revised black parts use tapered ribs and open slots instead of supported
 hook shoulders and window ledges. They are intended to print without supports.
