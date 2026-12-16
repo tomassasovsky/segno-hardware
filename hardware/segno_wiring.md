@@ -120,12 +120,17 @@ state the remaining engineering assumptions.
   do not treat its 5 A marking as an active current limit or guaranteed clearing
   time for a fault on the 5 V side.
 - **20 V split:** two **WAGO 221-413** 3-way lever connectors, one for +20 V
-  and one for GND, on top of the bucks with the wire entries towards the
-  front: +20 V on BUCK_AUX, GND on BUCK_PI, each beside the gap between them.
-  The bucks' own input leads are too short to reach the rear wall. As routed
-  in the model, each buck's lead to the far block needs about 80 mm and to the
-  near one about 45 mm. The fused +20 V wire and the trigger's GND wire come
-  along the floor and up through the gap.
+  and one for GND, fixed on top of **BUCK_PI** with the wire entries facing
+  BUCK_AUX, as built on 2026-12-16: GND at the back, +20 V at the front. The
+  bucks' own input leads are too short to reach the rear wall. They run along
+  the front of the bucks; the two red leads come up over BUCK_PI's front edge
+  and the two black ones up through the gap between the bucks. As routed in
+  the model, AUX red needs about 115 mm, AUX black 145 mm, Pi red 85 mm and
+  Pi black 130 mm.
+  - Ports from back to front: GND is trigger, BUCK_AUX, BUCK_PI; +20 V is
+    fuse, BUCK_AUX, BUCK_PI.
+  - Hot glue alone can soften on a warm buck, so also hold each block with a
+    zip tie.
   - +20 V: trigger VSNK → fuse → WAGO → one red lead to each buck. The split
     stays after the fuse, so the one fuse covers both bucks.
   - GND: one black wire from a trigger GND hole → WAGO → one black lead to each
