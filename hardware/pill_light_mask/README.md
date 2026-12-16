@@ -30,8 +30,8 @@ it does not establish filament transmission or predict measured brightness.
 
 | Part | File | Material and print orientation |
 |---|---|---|
-| Carrier with full glue bed | `out/tall_pill_base.stl` | Black PLA; flat floor down |
-| Flush lens and mounting flange | `out/tall_pill_diffuser.stl` | White PLA; wide flange down, narrow lens up |
+| Carrier with full glue bed | `out/tall_pill_base.stl` | Black PETG; flat floor down |
+| Flush lens and mounting flange | `out/tall_pill_diffuser.stl` | White PETG; wide flange down, narrow lens up |
 | Temporary bench collar | `out/tall_pill_mask.stl` | Black PLA; bezel face down |
 
 The `out/` files are built, not tracked: run `hardware/build.sh`, or take them
@@ -109,7 +109,7 @@ set does not change the existing Fusion documents or the production metal files.
 1. Solder and electrically test the strip. Dry-fit it in the carrier, centered
    along the bed. The complete back of the flexible PCB rests on the floor.
 2. Bond that flat back with a thin adhesive layer suitable for the backing and
-   PLA. Its existing adhesive may be used if it sticks securely to the bed.
+   PETG. Its existing adhesive may be used if it sticks securely to the bed.
 3. Route the wires past the end pads and down through the floor reliefs. Secure
    the outgoing cable separately so pulling it cannot load the solder pads;
    the openings provide clearance, not strain relief.
