@@ -87,6 +87,18 @@ ENC_BODY_TOL = 0.3                 # drawing's general tolerance through 10 mm
 FRONT_JOINT_H = 2.0                # tallest solder joint on the carrier's front, measured;
                                    # U2, C1, C4 and J1 joints sit under the neck at r ~26
 NECK_BOTTOM = -13.2                # the diffuser neck's lower end
+# The lens carries the knob (SEG-219): the encoder stack clamps to the seat, so a
+# press runs up the 0.8 mm neck and across the 0.8 mm face to the flange on the
+# cup's shelf. Both ends of the face met their walls at sharp corners, the peak of
+# that bending. The neck now thickens toward the face and both corners are filled;
+# an axisymmetric FE puts the peak at 58 % of the old lens's for the same press.
+# All of it is inside the light chamber: the face keeps its thickness between the
+# fills, and every face that meets the lid, cup, retainer or carrier is unchanged.
+LENS_FACE_T = 0.8
+CHAMBER_R_IN, CHAMBER_R_OUT = 26.65, 32.6  # the neck's outer face, the lens wall's inner
+NECK_EXTRA = 0.4                   # added to the neck's 0.8 mm at the flange's underside
+NECK_TAPER_Z = SEAT_TOP - 2.0      # the thickening starts here, at the seat floor's underside
+LENS_CORNER = 0.8                  # 45-degree fill in each corner under the face
 KNOB_BORE = 12.0                   # purchased knob's blind bore (model assumption)
 KNOB_BOTTOM = 1.0                  # knob pushed on to this far above the face, so the
                                    # switch's full travel never bottoms it on the face
@@ -165,14 +177,27 @@ def annulus(ro, ri, z0, z1):
 def diffuser():
     lens = annulus(LENS_R, LENS_BORE_R, UNDER - 1.2, 0.0)
     lens = lens.fuse(annulus(35.4, LENS_BORE_R, UNDER - 1.2, UNDER))
-    lens = lens.cut(annulus(32.6, 26.65, UNDER - 1.21, -0.8))
+    lens = lens.cut(annulus(CHAMBER_R_OUT, CHAMBER_R_IN, UNDER - 1.21, -LENS_FACE_T))
     entrance = (cq.Workplane("XZ")
                 .polyline([(32.6, UNDER - 1.21), (33.41, UNDER - 1.21), (32.6, UNDER - 0.40)])
                 .close().revolve().val())
     lens = lens.cut(entrance)
-    neck = annulus(26.65, LENS_BORE_R, NECK_BOTTOM, UNDER)
+    neck = annulus(CHAMBER_R_IN, LENS_BORE_R, NECK_BOTTOM, UNDER)
     floor = annulus(SEAT_R, SEAT_HOLE_R, SEAT_TOP - 2.0, SEAT_TOP)
-    return lens.fuse(neck, floor).clean()
+    return lens.fuse(neck, floor, *lens_reinforcement()).clean()
+
+
+def lens_reinforcement():
+    """The neck's taper with the corner fill above it, and the fill in the lens
+    wall's corner; each overlaps the part it joins by 0.2."""
+    face, c = -LENS_FACE_T, LENS_CORNER
+    r_in, r_out = CHAMBER_R_IN + NECK_EXTRA, CHAMBER_R_OUT
+    neck = [(CHAMBER_R_IN - 0.2, NECK_TAPER_Z), (CHAMBER_R_IN, NECK_TAPER_Z), (r_in, UNDER - 1.2),
+            (r_in, face - c), (r_in + c, face), (r_in + c, face + 0.2), (CHAMBER_R_IN - 0.2, face + 0.2)]
+    wall = [(r_out + 0.2, face - c), (r_out, face - c), (r_out - c, face),
+            (r_out - c, face + 0.2), (r_out + 0.2, face + 0.2)]
+    return [cq.Workplane("XZ").polyline(p).close().revolve(360, (0, 0, 0), (0, 1, 0)).val()
+            for p in (neck, wall)]
 
 
 def _sector(ro, ri, z0, z1, deg_c, width):
