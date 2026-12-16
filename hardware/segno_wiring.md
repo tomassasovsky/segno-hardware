@@ -22,6 +22,7 @@ longer applies to anything.
      USB-C PD inlet -- rear panel, D punch, QIANRENON coupler (all 24 ways wired)
               |   STUSB4500 trigger: ONE 20 V contract, at the source's full current (3-5 A)
               |   fuse, T5A slow-blow, in series with the 20 V feed
+              |   +20 V and GND each split to the two bucks on a WAGO 221-413
               +--> BUCK_PI  (20->5 V) --+--> Pi 5 via its USB-C --> Pi USB + NVMe
               |                         +--> 2 A fuse --> USB 3 hub power input (#1816)
               +--> BUCK_AUX (20->5 V) --+--> console J3 --> pills
@@ -118,6 +119,17 @@ state the remaining engineering assumptions.
   documented part-specific coordination with buck inrush/current limiting;
   do not treat its 5 A marking as an active current limit or guaranteed clearing
   time for a fault on the 5 V side.
+- **20 V split:** two **WAGO 221-413** 3-way lever connectors, one for +20 V
+  and one for GND, side by side on the floor between the trigger board and the
+  USB-C inlet, wire entries towards the front.
+  - +20 V: trigger VSNK → fuse → WAGO → one red lead to each buck. The split
+    stays after the fuse, so the one fuse covers both bucks.
+  - GND: one black wire from a trigger GND hole → WAGO → one black lead to each
+    buck. It carries the return current of both bucks, so use the same gauge
+    as the fused +20 V wire, 18 AWG copper or larger. The trigger's second GND
+    hole stays empty.
+  - One wire per port, stripped 11 mm and not tinned: solder creeps under the
+    spring and the contact loosens.
 - **Two bucks (B0GGHN97TK ×2), split BY RAIL, never paralleled.** Two outputs
   tied together have no current sharing: one hogs the load until it limits,
   then they hunt.

@@ -117,6 +117,9 @@ are on the respective board BOMs.
 - [ ] **20 V → 5 V buck** (eleUniverse 8–36 V→5 V 10 A IP67,
       [B0GGHN97TK](https://www.amazon.com/dp/B0GGHN97TK)) ×**2** — BUCK_PI and
       BUCK_AUX, split by rail, never paralleled (wiring doc §2)
+- [ ] **WAGO 221-413** 3-way lever connectors ×2 — the +20 V and GND splits from
+      the trigger board to the two bucks (wiring doc §2). Separate from the two
+      at BUCK_PI's output in the hub power lead
 - [ ] **100 W-class USB-C PD supply** (20 V / 5 A capable) + 5 A-rated C-to-C
       cable ×1 — the external brick; no mains enters the enclosure
 - [ ] **2×20 keyed IDC ribbon**, ~10 cm ×1 — console board J2 → Pi header
