@@ -927,29 +927,44 @@ FOOT_HEAD_D = 9.0    # maximum assumed top screw/washer envelope; verify hardwar
 # on a screw row that already exists, so they add nothing to the cut file, and a
 # continuous strip cannot be out of plane with itself the way sixty feet can.
 #
-# Each rail is a printed BLACK PETG body with a channel in its floor face holding a
-# self-adhesive SOLID neoprene strip. The strip is the LSGCQ 1" x 1/8", chosen
-# because it is smooth -- this thing gets dragged across stages, and every tape
-# stocked locally is mineral grit that would score a floor. It is also the only
-# one thick enough to matter: at 0.5-1 mm a bonded rubber layer is stiff in
-# compression and contributes nothing but friction. At 3.2 mm it does the work.
+# Each rail is ONE printed part in solid black TPU 95A (SEG-205). It used to be a
+# PETG body with a channel holding a self-adhesive neoprene strip; the owner asked
+# for one part, and TPU is both the body and the foot now. Smooth, not grit: this
+# thing gets dragged across stages. TPU 95A is stiffer than the neoprene was, so
+# the rails carry a stomp at least as well as the figures below, which were
+# computed with the strip.
 #
 #   as drawn          353 MPa, 23.0 mm at a 1 kN stomp, first yield  360 N
 #   60 rubber feet     89 MPa,  1.4 mm                              1428 N
 #   these rails        52 MPa,  0.23 mm                             2465 N
-TAPE_W, TAPE_T = 19.05, 3.2   # 3/4" x 1/8" self-adhesive solid neoprene
-RAIL_W    = 21.0              # channel plus a wall each side. NOT wider: see below
-RAIL_T    = 6.0               # PETG body; thick enough to bury the screw head
-RAIL_CH_W = TAPE_W - 0.2      # UNDER the strip on purpose: gripped, not just glued
-RAIL_CH_D = 1.5               # shallower than the strip, so 1.7 mm reaches the floor
-RAIL_CBORE_D  = 6.2           # the M3 head sinks inside the PETG, above the channel,
-RAIL_CBORE_H  = 2.3           # so the strip runs over it unbroken -- no punching
+#
+# A screw must never clamp rubber: it creeps, the clamp relaxes and the pedal
+# collars above work loose. So every rail screw runs through a COMPRESSION
+# LIMITER: a round M3 spacer through the rail, from a washer under the head up to
+# the floor plate. The head clamps head -> washer -> spacer -> floor, and no
+# rubber. The spacer is PRINTED in PETG (owner call): no shop here sells a metal
+# M3 5x3, and hard PETG keeps the clamp off the rubber. It gives a little under a
+# tight screw, so the screws are snugged, not torqued; the front screws already
+# end in heat-set inserts in printed sleds. The rail is held by a TPU ledge that sits ON that washer, 0.1 mm clear of
+# it (owner call): lift the console and the rail hangs on the washers. The head
+# sits up in its pocket, clear of the ground. An earlier stack of three washers in
+# a top-face pocket left the only ledge UNDER the washers, so nothing held the
+# rail on.
+RAIL_W    = 21.0              # NOT wider: see below
+RAIL_T    = 7.7               # solid TPU, floor plate to ground: the ride height
+RAIL_WASHER = (3.45, 8.0, 0.8)   # black zinc M3, the kit's own (ID, OD, thickness)
+RAIL_SPACER = (5.0, 3.0)      # printed PETG spacer, OD x length: the clamp path
+RAIL_SPACER_ID = 3.4          # M3 clearance through it
+RAIL_SPACER_HOLE = RAIL_SPACER[0] + 0.4   # the spacer's bore through the ledge
+RAIL_CBORE_D = RAIL_WASHER[1] + 0.4       # head + washer pocket, open to the ground
+RAIL_CBORE_H = RAIL_T - RAIL_SPACER[1] + 0.1   # 0.1 above the washer: hung, not clamped
+RAIL_ANCHOR_SCREW = 12.0      # rear anchors: ISO 7380 M3x12, nut inside the console
+RAIL_COLLAR_SCREW = 10.0      # front rails: ISO 7380 M3x10 into the sleds' 5 mm inserts
 RAIL_JOINT     = 0.5          # segments BUTT. A 3 mm gap made each row read as four
                               # rectangles rather than one line (owner call); 0.5 is
                               # print tolerance, not a design feature
 RAIL_END_R     = 1.0          # corner break only. Full-round stadium ends were the
                               # earlier call and were reversed: square (owner call)
-RAIL_END_INSET = 1.5          # channel stops short of each end
 RAIL_MAXLEN    = 215.0        # Ender 3 V3 bed, less a margin
 RAIL_EDGE_MIN  = 4.5          # keep the rail off the wall bend relief (RI + T)
 RAIL_SEGMENTS  = 4            # per full-width rail; two pedals each
@@ -957,7 +972,7 @@ RAIL_SEGMENTS  = 4            # per full-width rail; two pedals each
 # the plate's 114 bores -- it never knew about board_mounts() -- so every clearance
 # figure derived from it was wrong. With the real list the rear row clears its
 # nearest screen-stand bore by 3.5 mm at 21 mm wide, 2.0 at 24 and 0.5 at 27. 21 it
-# is, and the strip drops from 1" to 3/4" to suit.
+# is.
 # The rear rail has exactly ONE lane. Behind the mid rail the floor is occupied at
 # v = 278.65, 279.5, 296, 327, 359.5, 367.5 and 392.8, and only the 327..359.5 gap
 # takes 27 mm. It cannot sit where the feet used to (v 374): the buck converters
@@ -985,7 +1000,7 @@ RAIL_REAR_ANCHORS_BY_SEG = {2: (22.0, 65.0)}   # 22: RAIL_W of wall past the tip
 # every rail segment under a buck bolt carries a blind pocket in its top face
 # (the face against the floor) for an ISO 7380 M4 head: dk 7.6, k 2.2.
 RAIL_POCKET_D = 8.4
-RAIL_POCKET_H = 2.6               # leaves RAIL_T - RAIL_POCKET_H - RAIL_CH_D of PETG
+RAIL_POCKET_H = 2.6
 RAIL_HEAD_D = 9.0             # conservative envelope for the nut/washer stack that
                               # stands on the floor at an anchor, inside the console
 # The bottom plate has NO vents. It used to carry 3,840 mm2 of intake at v 134..162,
@@ -1006,10 +1021,11 @@ def _rail_v(row_v, side):
     dv = SKIRT_OUT_D / 2.0 - PLATFORM_FOOT / 2.0        # platform_foot_xy()'s depth offset
     v = row_v * math.cos(math.radians(SLOPE_ANGLE)) + side * dv
     return max(v, RAIL_EDGE_MIN + RAIL_W / 2.0)
-RIDE_H = RAIL_T + (TAPE_T - RAIL_CH_D)   # 7.7 mm; the feet it replaces were 5.0
+RIDE_H = RAIL_T   # 7.7 mm; the feet it replaces were 5.0
 
 # --- fasteners ----------------------------------------------------------------
 D_M3_METAL = 3.6     # bare ±0.20; worst coated 3.2 still clears M3
+M3_CBORE_D, M3_CBORE_H = 6.2, 2.3   # sinks an ISO 7380 M3 head (dk 5.7, k 1.65)
 D_LID_SCREW = 4.5    # front clearance, bare ±0.20. The bends are CONVENTIONAL (±0.7,
                      # owner call 2026-10-08, #1090: precision forming doubled the quote),
                      # so a lid hole and a wall hole drilled separately can miss by
@@ -2282,21 +2298,36 @@ def _check(strict_board_mount=True):
             f"CONSOLE_SLED: chassis station ({fx:.1f}, {fy:.1f}) is {clear:.2f} mm "
             "from a pedal insert -- the two bores crowd")
 
-    # 2d. FLOOR RAILS (issue #1019). These carry every stomp, so the geometry is
-    # gated rather than assumed: the strip has to fit its channel, reach the floor,
-    # sit clear of the bend relief and the vents, and no segment may hold one screw.
-    assert RAIL_CH_D < TAPE_T - 0.5, (
-        f"RAIL: a {TAPE_T} mm strip in a {RAIL_CH_D} mm channel stands only "
-        f"{TAPE_T-RAIL_CH_D:.1f} mm proud -- the rubber has to reach the floor")
-    assert RAIL_CH_W < TAPE_W, (
-        f"RAIL: channel {RAIL_CH_W} is not under the {TAPE_W} strip -- it would rely "
-        "on the adhesive alone, and glue lets go on a thing that gets kicked")
-    assert (RAIL_W - RAIL_CH_W) / 2.0 >= 0.8, (
-        f"RAIL: {(RAIL_W-RAIL_CH_W)/2.0:.2f} mm channel wall will not print")
-    assert RAIL_CBORE_H + 1.5 <= RAIL_T - RAIL_CH_D, (
-        f"RAIL: the M3 head leaves {RAIL_T-RAIL_CH_D-RAIL_CBORE_H:.1f} mm of PETG "
-        "over it; the strip runs unbroken over that face")
-    assert RAIL_CBORE_D > D_M3_METAL, "RAIL: counterbore smaller than the clearance"
+    # 2d. FLOOR RAILS (issue #1019, TPU since SEG-205). These carry every stomp, so
+    # the geometry is gated rather than assumed: the screw clamp has to be metal
+    # only, the head has to stay inside the rubber, the rail has to sit clear of
+    # the bend relief, and no segment may hold one screw.
+    assert RAIL_CBORE_H > RAIL_T - RAIL_SPACER[1], (
+        "RAIL: the head pocket stops at the washer -- the TPU ledge would be "
+        "clamped, and rubber under a screw head creeps loose")
+    assert RAIL_CBORE_H - (RAIL_T - RAIL_SPACER[1]) <= 0.2, (
+        "RAIL: the rail would rattle on its washers")
+    assert RAIL_SPACER_HOLE < RAIL_WASHER[1] - 1.5, (
+        "RAIL: the ledge that hangs the rail on its washers is gone")
+    assert RAIL_SPACER_HOLE > RAIL_SPACER[0] and RAIL_CBORE_D > RAIL_WASHER[1], (
+        "RAIL: the spacer or the washer does not fit its bore")
+    assert (RAIL_SPACER[0] - RAIL_SPACER_ID) / 2.0 >= 0.8, (
+        "RAIL: the printed spacer's wall is under two 0.4 mm lines")
+    _head_up = RAIL_T - RAIL_SPACER[1] - RAIL_WASHER[2] - 1.65   # ISO 7380 M3, k 1.65
+    assert _head_up >= 2.0, (
+        f"RAIL: the M3 head stands {_head_up:.2f} mm off the ground; it has to stay "
+        "well inside the rubber")
+    _under = RAIL_WASHER[2] + RAIL_SPACER[1] + T          # head to the floor's top
+    _grip = _under + RAIL_WASHER[2] + 4.0                   # + washer + DIN 985 m 4
+    assert RAIL_ANCHOR_SCREW - _grip >= 1.0, (
+        f"RAIL: an M3x{RAIL_ANCHOR_SCREW:g} anchor leaves "
+        f"{RAIL_ANCHOR_SCREW-_grip:.1f} mm past the nut")
+    assert 4.0 <= RAIL_COLLAR_SCREW - _under <= 5.0, (
+        f"RAIL: an M3x{RAIL_COLLAR_SCREW:g} engages {RAIL_COLLAR_SCREW-_under:.1f} mm "
+        "of the sled's 5 mm insert")
+    for _n, *_r in floor_rail_lines():
+        _wall = RAIL_W/2.0 - abs(_rail_screw_dy(_n)) - RAIL_CBORE_D/2.0
+        assert _wall >= 3.0, f"RAIL {_n}: {_wall:.2f} mm of TPU beside a screw pocket"
     _BDl = D - 2*T
     for name, v, u0, u1, screws in floor_rail_lines():
         assert v - RAIL_W/2.0 >= RAIL_EDGE_MIN and v + RAIL_W/2.0 <= _BDl - RAIL_EDGE_MIN, (
@@ -5850,7 +5881,7 @@ def _check_monitor_deck():
         "raised block or has too little bearing behind it")
     assert p1 < d.Lr, "MONITOR_DECK: the pad overhangs the plate's rear edge"
     for x, L in d.screws:
-        assert p0 + RAIL_CBORE_D / 2.0 + 2.0 <= L <= p1 - RAIL_CBORE_D / 2.0 - 2.0, (
+        assert p0 + M3_CBORE_D / 2.0 + 2.0 <= L <= p1 - M3_CBORE_D / 2.0 - 2.0, (
             "MONITOR_DECK: a pad counterbore runs off its pad")
         # the boss (a vertical column round the pilot) inside the tube, clear of its
         # front and rear walls
@@ -6106,7 +6137,7 @@ def _s16_pad_solid(d=None):
         pad = pad.cut(_s16_deck_wp(d, d.w_top).center(x, L)
                       .circle(S7T_SCREW_CLR / 2.0).extrude(h))
         pad = pad.cut(_s16_deck_wp(d, d.w_top + h).center(x, L)
-                      .circle(RAIL_CBORE_D / 2.0).extrude(-RAIL_CBORE_H))
+                      .circle(M3_CBORE_D / 2.0).extrude(-M3_CBORE_H))
     return pad.val()
 
 
@@ -6381,33 +6412,31 @@ def rail_pockets(name, a, b):
                   and abs(bv + BUCK_HOLE_OFFSET_V - v) < RAIL_W/2.0 + RAIL_POCKET_D/2.0)
 
 def _rail_solid(length, screws_local, pockets_local=()):
-    """One printed floor-rail segment (issue #1019).
+    """One printed floor-rail segment: solid TPU 95A (issue #1019, SEG-205).
 
     Local frame: x along the rail, 0 at its low-u end; y across it, 0 on the
-    channel centreline; z up from the FLOOR face, so z=0 is the plane the rubber
-    would touch if the channel were full depth and the strip stands proud of it.
+    centreline; z up from the GROUND face, so z = RAIL_T is the face against the
+    floor plate.
 
     Ends are SQUARE with a 1 mm corner break (owner call, reversing an earlier
-    full-round stadium). Segments butt: RAIL_JOINT is print tolerance now, not a
-    visible gap, because a 3 mm gap made each row read as four rectangles rather
-    than one line. Square ends also let the strip be a plain scissors cut that
-    fills the channel corner to corner -- the stadium version left a 12.6 mm
-    radius unfilled at every end and needed the corners trimmed by hand.
+    full-round stadium). Segments butt: RAIL_JOINT is print tolerance, not a
+    visible gap, because a 3 mm gap made each row read as four rectangles.
 
-    The screw head sinks into a counterbore that stops inside the PETG, above the
-    channel roof, so the neoprene runs over it unbroken and never needs punching.
-    That fixes the assembly order: rails on first, strip in afterwards.
+    At each screw, from the ground: the pocket for the head and its washer
+    (RAIL_CBORE_D x RAIL_CBORE_H), then the metal spacer's bore through the TPU
+    ledge to the top face. The washer under the head sits 0.1 mm under that
+    ledge, so the rail hangs on it and the screw clamps metal only. Print GROUND
+    FACE DOWN with supports (owner call): the face that slides on a stage is the
+    bed face, and the ledge over each head pocket is supported from the bed
+    inside the pocket. The buck pockets open upward and need none.
     """
     import cadquery as cq
     body = _rail_rrect(cq, length, RAIL_W, RAIL_T)
-    body = body.cut(_rail_rrect(cq, length - 2*RAIL_END_INSET, RAIL_CH_W, RAIL_CH_D)
-                    .translate((RAIL_END_INSET, 0, 0)))
     for x, y in screws_local:
-        body = body.cut(cq.Workplane("XY").center(x, y)      # M3 clearance, through
-                        .circle(D_M3_METAL/2.0).extrude(RAIL_T + 1))
-        body = body.cut(cq.Workplane("XY").center(x, y)      # head, buried in the PETG
-                        .circle(RAIL_CBORE_D/2.0)
-                        .extrude(RAIL_CBORE_H).translate((0, 0, RAIL_CH_D)))
+        body = body.cut(cq.Workplane("XY").center(x, y)      # spacer bore, through
+                        .circle(RAIL_SPACER_HOLE/2.0).extrude(RAIL_T + 1))
+        body = body.cut(cq.Workplane("XY").center(x, y)      # head + washer, from the ground
+                        .circle(RAIL_CBORE_D/2.0).extrude(RAIL_CBORE_H))
     for x, y in pockets_local:                            # buck bolt heads (#1088)
         body = body.cut(cq.Workplane("XY").center(x, y)
                         .circle(RAIL_POCKET_D/2.0)
@@ -6539,6 +6568,25 @@ def _als_sleeve_solid():
     solid = body.val()
     assert solid.isValid() and len(body.solids().vals()) == 1, "ALS sleeve is not one valid solid"
     return solid
+
+
+def _rail_spacer_solid():
+    """The printed PETG compression limiter for one rail screw (SEG-205)."""
+    import cadquery as cq
+    body = (cq.Workplane("XY").circle(RAIL_SPACER[0] / 2.0)
+            .circle(RAIL_SPACER_ID / 2.0).extrude(RAIL_SPACER[1]))
+    solid = body.val()
+    assert solid.isValid() and len(body.solids().vals()) == 1, "rail spacer is not one valid solid"
+    return solid
+
+
+def build_rail_spacer_step():
+    import cadquery as cq
+    step = os.path.join(OUT, "segno_floor_rail_spacer.step")
+    solid = _rail_spacer_solid()
+    cq.exporters.export(solid, step)
+    cq.exporters.export(solid, os.path.join(OUT, "segno_floor_rail_spacer.stl"))
+    return step
 
 
 def build_als_sleeve_step():
@@ -8015,13 +8063,13 @@ def report():
     _sv = side_vents('R', _bwv) + side_vents('L', _bwv)
     _sv_area = sum(c["w"] * c["h"] for c in _sv)
     _seg = floor_rail_segments()
-    # the strip fills the CHANNEL, which is what actually gets covered, not the
-    # segment's span -- quoting the span over-ordered by RAIL_JOINT per segment
-    _tape = sum(_rail_print(a, b)[1] - 2*RAIL_END_INSET for _n, _k, a, b, _o in _seg)
     P(f"Floor rails     : {len(floor_rail_lines())} rails, {len(_seg)} printed "
       f"segments, {RAIL_W:.0f} mm wide, ride height {RIDE_H:.1f} mm")
-    P(f"  strip         : {TAPE_W} x {TAPE_T} self-adhesive SOLID neoprene, "
-      f"{_tape:.0f} mm needed (a 20 ft roll is 6096)")
+    _nscr = sum(len(on) for *_x, on in _seg)
+    P(f"  material      : solid black TPU 95A, one part; each of the {_nscr} screws "
+      f"has a washer under the head and a printed PETG {RAIL_SPACER[0]:g}x{RAIL_SPACER[1]:g} "
+      f"spacer through the rail (front M3x{RAIL_COLLAR_SCREW:g} into the "
+      f"sleds, rear anchors M3x{RAIL_ANCHOR_SCREW:g} with a nut)")
     P(f"  floor bores   : {len(base_foot_xy())} (the rear rail's anchors -- the front "
       f"pair ride the pedestals' own chassis screws and add none)")
     P(f"  bottom vents  : none. The floor is solid; the openings are in the side "
@@ -8151,7 +8199,6 @@ def _render_parts(cq, explode=0.0):
         add(cq.Workplane("XY").box(sv,su,AUX_PCB_T+tall,centered=(True,True,False)).translate((cy+T,cx+T,T+so)).val(), (0.26,0.52,0.92))
     # --- fasteners (show how it bolts together; visible from the underside) ----
     bw,bd=W-2*T,D-2*T; SCR=(0.70,0.71,0.76); FEET=(0.10,0.10,0.12); BRASS=(0.74,0.62,0.34)
-    RAIL_PETG=(0.16,0.17,0.19)
     gx=lambda yd: yd+T; gy=lambda xw: xw+T          # bottom-plate (width,depth) -> global (X=depth,Y=width)
     perim=[(x,12) for x in (25,bw/2,bw-25)]+[(x,bd-12) for x in (25,bw/2,bw-25)]
     perim+=[(12,y) for y in (bd*0.33,bd*0.66)]+[(bw-12,y) for y in (bd*0.33,bd*0.66)]
@@ -8161,11 +8208,7 @@ def _render_parts(cq, explode=0.0):
         a2, plen = _rail_print(a, b)
         v = dict((r[0], r[1]) for r in floor_rail_lines())[name]
         add(cq.Workplane("XY").box(plen, RAIL_W, RAIL_T, centered=False)
-            .translate((gx(v - RAIL_W/2.0), gy(a2), -RAIL_T)).val(), RAIL_PETG)
-        add(cq.Workplane("XY")                        # the neoprene strip, standing proud
-            .box(plen - 2*RAIL_END_INSET, TAPE_W, TAPE_T, centered=False)
-            .translate((gx(v - TAPE_W/2.0), gy(a2 + RAIL_END_INSET),
-                        -RAIL_T - (TAPE_T - RAIL_CH_D))).val(), FEET)
+            .translate((gx(v - RAIL_W/2.0), gy(a2), -RAIL_T)).val(), FEET)
     for name,cx,cy,(sx,sy) in board_mounts():       # M3 standoffs under Pi + board
         for dx in (-sx/2,sx/2):
             for dy in (-sy/2,sy/2):
@@ -8620,6 +8663,7 @@ def build_quote_packages(with_step=True, with_pdf=True, tiles_only=False):
         # out/ and never handed to anyone. The gate below is what keeps the next
         # printed part from doing the same.
         printed += [f"segno_floor_rail_{r}_{i}" for r, i, *_ in floor_rail_segments()]
+        printed += ["segno_floor_rail_spacer"]   # one per rail screw (SEG-205)
         printed += ["segno_lid_prop"]
         printed += ["segno_als_sleeve"]       # ambient light sensor sleeve (#1564)
         # Calibration jigs and the purchased encoder knob are not manufactured parts.
@@ -9257,10 +9301,13 @@ def main(argv):
             print("Ambient light sensor sleeve (3D print, x1, issue #1564): out/"
                   + os.path.basename(als) + " (+ .stl)")
             rails = build_floor_rail_steps()
-            print(f"Floor rails (3D print PETG, {len(rails)} segments, issue #1019): "
+            print(f"Floor rails (3D print solid TPU 95A, {len(rails)} segments, SEG-205): "
                   f"out/segno_floor_rail_*.step (+ .stl)")
             for stem, length, nscrew in rails:
                 print(f"   {stem:34s} {length:6.1f} mm, {nscrew} screws")
+            rsp = build_rail_spacer_step()
+            print(f"Floor rail spacers (3D print PETG, x{sum(n for *_x, n in rails)}): out/"
+                  + os.path.basename(rsp) + " (+ .stl)")
             tw = build_screen7_tower_step()
             print("7in screen support tower (3D print, x1): out/" + os.path.basename(tw) + " (+ .stl)")
             for sp16 in build_screen16_stand_steps():
