@@ -29,6 +29,37 @@ class ConsoleRingTest(unittest.TestCase):
         self.assertAlmostEqual(ring.centre_cap().BoundingBox().zmax, -ring.DISC_T, places=6)
         self.assertLess(ring.cup().BoundingBox().zmax, -ring.FACEPLATE_T + 1e-6)
 
+    def test_lens_reinforcement_stays_inside_the_light_chamber(self):
+        """The neck's taper and the corner fills (SEG-219) add plastic only inside
+        the chamber, so no face that meets another part moves. Between the fills
+        the face keeps its thickness. Control: the plain lens has open corners."""
+        face = -ring.LENS_FACE_T
+        r_in, r_out = ring.CHAMBER_R_IN, ring.CHAMBER_R_OUT
+        lens = ring.diffuser()
+        self.assertTrue(lens.isValid())
+        self.assertEqual(len(lens.Solids()), 1)
+        # the plain section's walls: everything the reinforcement may sit inside of
+        walls = [ring.annulus(r_in, ring.LENS_BORE_R, ring.NECK_BOTTOM, 0.0),
+                 ring.annulus(ring.LENS_R, ring.LENS_BORE_R, face, 0.0),
+                 ring.annulus(ring.LENS_R, r_out, face - ring.LENS_CORNER, 0.0)]
+        chamber = ring.annulus(r_out, r_in, ring.NECK_TAPER_Z, face)
+        for part in ring.lens_reinforcement():
+            self.assertLess(part.cut(chamber, *walls).Volume(), 1e-6)
+            self.assertGreater(part.intersect(chamber).Volume(), 10.0)
+            self.assertLess(part.cut(lens).Volume(), 1e-6)
+            # control: in the plain lens the same volume is open
+            self.assertGreater(part.cut(*walls).Volume(), 10.0)
+        # below the taper the neck is as it was, clear of the carrier's joints
+        foot = ring.annulus(r_in + 1.0, r_in, ring.NECK_BOTTOM, ring.NECK_TAPER_Z)
+        self.assertLess(lens.intersect(foot).Volume(), 1e-6)
+        # the face between the fills
+        a = r_in + ring.NECK_EXTRA + ring.LENS_CORNER
+        b = r_out - ring.LENS_CORNER
+        self.assertGreater(b - a, 3.9)
+        self.assertLess(lens.intersect(ring.annulus(b, a, ring.UNDER - 1.2, face)).Volume(), 1e-6)
+        band = ring.annulus(b, a, face, 0.0)
+        self.assertAlmostEqual(lens.intersect(band).Volume(), band.Volume(), places=3)
+
     def test_snap_arms_hold_the_carrier_without_clamping_it(self):
         """The carrier snap-mounts (#1090): at its nominal height the board
         touches nothing of the cup, and if it drops the catches stop it."""
