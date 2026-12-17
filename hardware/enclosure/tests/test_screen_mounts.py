@@ -48,6 +48,27 @@ class ScreenMountTest(unittest.TestCase):
                          y * math.cos(SLOPE) + depth * math.sin(SLOPE),
                          enclosure.S7T_H0 + y * math.sin(SLOPE) - depth * math.cos(SLOPE))
 
+    def test_the_monitor_towers_print_without_material_starting_in_mid_air(self):
+        # SEG-220: the insert bosses hung on cones whose tips began 4 mm away
+        # from the wall, and the print dropped them. Printed flange-down, every
+        # separate area of a layer has to rest on the layer below.
+        for name in ('segno_screen16_stand_L', 'segno_screen16_stand_R'):
+            tower = self.parts[name]
+            box = tower.BoundingBox()
+            below = None
+            for step in range(int(box.zlen)):
+                z = box.zmin + step + 0.5
+                plane = cq.Face.makePlane(
+                    2000, 2000, cq.Vector(box.center.x, box.center.y, z))
+                areas = tower.intersect(plane).Faces()
+                for area in areas if below else ():
+                    resting = sum(
+                        area.translate(cq.Vector(0, 0, -1)).intersect(f).Area()
+                        for f in below)
+                    self.assertGreater(
+                        resting, 0.0, f'{name}: starts in mid-air at {z - box.zmin:.1f} mm')
+                below = areas
+
     def test_7in_deck_is_closed_except_the_connector_notch(self):
         """v3 had a 146 x 96 window here. Sample the deck skin every 5 mm across
         the module's footprint: every point is metal unless it lies in the
@@ -143,8 +164,8 @@ class ScreenMountTest(unittest.TestCase):
                 self.assertTrue(stand.isInside(cq.Vector(x, y, z)), (y, z))
 
     def test_15in6_tower_prints_flange_down_without_support(self):
-        """The insert bosses hang inside the tube on 45 degree cones; nothing
-        else faces down except the feet on the bed."""
+        """Nothing faces down at less than 45 degrees except the feet on the
+        bed."""
         limit = math.cos(math.radians(44.0))
         bed = enclosure.FLOOR_TOP + enclosure.STAND_SHIM_NOM
         stand = self.parts['segno_screen16_stand_L']
@@ -152,8 +173,6 @@ class ScreenMountTest(unittest.TestCase):
             if face.geomType() == 'PLANE' and face.normalAt().z < -limit:
                 self.assertAlmostEqual(face.BoundingBox().zmax, bed, places=6,
                                        msg=f'unsupported ceiling at {face.Center()}')
-        cones = [f for f in stand.Faces() if f.geomType() == 'CONE']
-        self.assertEqual(len(cones), 2)
 
     def test_15in6_deck_is_one_plate_across_both_towers(self):
         """One folded plate, the full old deck width, bearing on both towers'

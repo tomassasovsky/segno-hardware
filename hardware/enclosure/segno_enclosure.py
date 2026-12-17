@@ -6148,19 +6148,26 @@ def build_screen16_stand_steps():
                   .center((x0 + x1) / 2.0, yc)
                   .rect(x1 - x0 - 2 * S16_WALL, S16_BEAM_D - 2 * S16_WALL).extrude(301.0))
         # Insert bosses (#1867): a VERTICAL column round each pad screw's pilot,
-        # hung on the side wall and closed underneath by a 45 deg cone, so the
-        # tower still prints flange-down with no support and its floor faces do
-        # not change. The pilot itself runs along the deck normal, with the
-        # column centred on its mid-depth point.
+        # hung on the side wall. Its underside is one 45 deg slope that starts AT
+        # the wall and rises to the column's far side, so every layer rests on the
+        # one below and the tower prints flange-down with no support (SEG-220). A
+        # cone under the column does not: its tip starts in mid-air, 4 mm off the
+        # wall. The pilot itself runs along the deck normal, with the column
+        # centred on its mid-depth point.
         for sx in (x0 + S16_PAD_SCREW_IN, x1 - S16_PAD_SCREW_IN):
             L = d.screws[0][1]
             _, ya, _za = d.world(sx, L, d.w_bot - INSERT_DEPTH / 2.0)
             zb = d.world(sx, L, d.w_bot - INSERT_DEPTH - 8.0)[2] - 2.0
             r = S16_BOSS_D / 2.0
-            t = t.union(cq.Workplane("XY").add(
-                cq.Solid.makeCylinder(r, 200.0, cq.Vector(sx, ya, zb))))
-            t = t.union(cq.Workplane("XY").add(
-                cq.Solid.makeCone(0.0, r, r, cq.Vector(sx, ya, zb - r))))
+            out_x = -1.0 if sx < (x0 + x1) / 2.0 else 1.0   # towards its side wall
+            col = cq.Workplane("XY").add(
+                cq.Solid.makeCylinder(r, 200.0, cq.Vector(sx, ya, zb - 2.0 * r)))
+            # below the plane through (far side, zb) and (wall side, zb - 2r)
+            col = col.cut(cq.Workplane("XZ", origin=(sx, ya + 50.0, zb)).polyline(
+                [(-out_x * r, 0.0), (out_x * r, -2.0 * r),
+                 (out_x * r, -2.0 * r - 1.0), (-out_x * r, -2.0 * r - 1.0)])
+                .close().extrude(100.0))
+            t = t.union(col)
         # The tube runs up to the deck plate's underside: its walls and the bosses
         # are the plate's bearing, right round the tower.
         t = t.cut(wp(d.w_bot).center((x0 + x1) / 2.0, pyc).rect(2000, 2000).extrude(500))
