@@ -60,6 +60,19 @@ class ConsoleRingTest(unittest.TestCase):
         band = ring.annulus(b, a, face, 0.0)
         self.assertAlmostEqual(lens.intersect(band).Volume(), band.Volume(), places=3)
 
+    def test_carriers_soldered_pin_ends_stand_clear(self):
+        """The carrier's THT parts solder on its top face, so their pin ends
+        stand up under the lens's neck and the strip. Nothing of the lens or the
+        cup comes within THT_TAIL plus 0.3 mm of the board over the pads' radii,
+        at any rotation of the board."""
+        r_in, r_out = ring.CARRIER_TAILS_R
+        tails = ring.annulus(r_out, r_in, ring.CARRIER_TOP, ring.CARRIER_TOP + ring.THT_TAIL + 0.3)
+        for part in (ring.diffuser(), ring.cup()):
+            self.assertLess(part.intersect(tails).Volume(), 1e-6)
+        # the strip's LEDs start higher still, and its backing lies outside the pads
+        self.assertGreater(ring.STRIP_BOTTOM + (ring.STRIP_W - ring.LED_SIDE) / 2 - ring.CARRIER_TOP, ring.THT_TAIL + 0.3)
+        self.assertGreater(ring.BACK_R - ring.FPC_T, r_out)
+
     def test_board_presses_in_snug_and_only_the_ribs_bear_on_it(self):
         """The carrier presses into the ring at the wall's foot (SEG-223): at its
         height the board's edge cuts into every crush rib by RING_SQUEEZE and

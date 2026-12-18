@@ -122,6 +122,12 @@ KNOB_BOTTOM = 1.0                  # knob pushed on to this far above the face, 
 PCB_R, PCB_T = 40.0, 1.6           # v3 carrier: Ø80 Edge.Cuts circle, 1.6 mm FR4
 PCB_BOTTOM = CARRIER_TOP - PCB_T
 CARRIER_PARTS_R = 37.4             # outermost underside part (D1), measured in Fusion
+# The carrier's THT parts (U2, J1, C1-C5, R1-R5, D1) sit on its underside, so
+# their soldered pin ends stand up from its top face, under the lens and the
+# strip. Their pads span these radii (segno_pedal_ring.kicad_pcb, pad plus
+# solder fillet); a trimmed lead stands up to THT_TAIL (IPC-A-610's longest).
+CARRIER_TAILS_R = (12.0, 37.3)
+THT_TAIL = 2.3
 TOWER_CLEAR_R = 41.5               # segno_enclosure.S7T_RING_CLEAR_R (tower gate)
 TOWER_AIR = 0.3                    # the ring's least air to the printed 7in tower
 RING_CLEAR = 0.15                  # the bore's radial clearance round the board
