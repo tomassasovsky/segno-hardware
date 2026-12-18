@@ -105,30 +105,38 @@ KNOB_BORE = 12.0                   # purchased knob's blind bore (model assumpti
 KNOB_BOTTOM = 1.0                  # knob pushed on to this far above the face, so the
                                    # switch's full travel never bottoms it on the face
 
-# Carrier snap hold (#1090). The v3 carrier has no screw holes: RING_ASSEMBLY.md
-# says it snap-mounts. Three arms hang from the cup's roof, outside the strip
-# wall, and click a lead-in catch under the board edge. They only stop the board
-# dropping, swinging or turning: the encoder nut still sets its height, so the
-# catch sits CLIP_PLAY below the board and the arms clear its edge radially.
+# Carrier snap hold (#1090, SEG-223). The v3 carrier has no screw holes:
+# RING_ASSEMBLY.md says it snap-mounts. Three arms hang outside the strip wall and
+# click a lead-in catch under the board edge.
 #
 # The cup prints roof-down, so the arms stand up with their layers across the
 # way they bend, the weakest direction in an FDM part. The first print's 1.0 x
-# 6 mm arms snapped along a layer line coming off the bed. These arms are 8 mm
-# wide and taper from 1.8 mm at the root to 1.0 mm at the catch, about four times
-# the bending strength at the root, and a chamfer removes the root's sharp inside
-# corner. The catch reaches 0.6 mm under the board, not 1.0, so a full flex
-# strains the root about 0.5 %, less than the old arm's 0.7 %.
+# 6 mm arms snapped along a layer line coming off the bed. The second design
+# (8 mm wide, 1.8 to 1.0 mm, hanging 15 mm from the roof, the catch 0.6 mm under
+# the board and 0.3 mm below it, the arm 0.4 mm off the board's edge) printed in
+# PETG but did not hold the board (owner, 2026-12-18): the arms bent too easily,
+# and the board could slide 0.4 mm sideways, which left the arm on the far side
+# 0.2 mm of catch.
+#
+# Now each arm is solid with the wall from the roof down to CLIP_ROOT_Z and
+# bends only below it, 2.0 mm thick at the root tapering to 1.2 mm. Below the
+# wall's foot each arm steps in to CLIP_LAND_R, 0.1 mm off the board's edge, so
+# the board stays centred and every catch keeps its full 0.8 mm under it. The
+# catch sits CLIP_PLAY under the board, about a print tolerance, so the board is
+# held between the wall's foot and the catches. Each arm is about five times as
+# stiff as the second design's. A full flex strains the root about 1.3 %, which
+# PETG takes with margin.
 PCB_R, PCB_T = 40.0, 1.6           # v3 carrier: Ø80 Edge.Cuts circle, 1.6 mm FR4
 PCB_BOTTOM = CARRIER_TOP - PCB_T
 CLIP_ANGLES = (30.0, 150.0, 270.0)  # deg from +x; the strip seam and its wires are at 0
 CLIP_W = 8.0                       # tangential arm width
 CLIP_GAP = 0.12                    # arm inner face off the cup wall's outer face
-CLIP_T_ROOT, CLIP_T_TIP = 1.8, 1.0  # radial arm thickness, tapering root to catch
+CLIP_T_ROOT, CLIP_T_TIP = 2.0, 1.2  # radial arm thickness, tapering root to catch
 CLIP_ROOT_CHAMFER = 0.4            # 45-degree fill in the root's inside corner
-CLIP_PLAY = 0.3                    # catch below the board's underside
-CLIP_CATCH_R = 39.4                # catch reaches in to here: 0.6 mm under the board edge
-CLIP_CATCH_H = 1.2                 # catch height; its underside is the lead-in
-CLIP_STRAIN_MAX = 0.006            # root strain at full flex, kept low for PLA layers
+CLIP_PLAY = 0.1                    # catch below the board's underside
+CLIP_CATCH_R = 39.2                # catch reaches in to here: 0.8 mm under the board edge
+CLIP_CATCH_H = 1.6                 # catch height; its underside is the lead-in, about 33 deg
+CLIP_STRAIN_MAX = 0.015            # root strain at full flex, for PETG layers
 CARRIER_PARTS_R = 37.4             # outermost underside part (D1), measured in Fusion
 TOWER_CLEAR_R = 41.5               # segno_enclosure.S7T_RING_CLEAR_R (tower gate)
 # Arm relief. CLIP_GAP alone is far below the 0.3-0.5 mm an FDM print keeps open,
@@ -139,7 +147,9 @@ TOWER_CLEAR_R = 41.5               # segno_enclosure.S7T_RING_CLEAR_R (tower gat
 CLIP_RELIEF_GAP = 0.6              # air between arm and wall behind each arm
 CLIP_RELIEF_SIDE = 0.5             # pocket wider than the arm on each side
 CLIP_R_IN = CUP_R + CLIP_GAP       # arm's inner face
-CLIP_ROOT_Z = UNDER - 1.2          # arm's root: the roof's underside
+CLIP_ROOT_Z = -7.0                 # arm's root: solid with the wall above, bends below
+CLIP_LAND_R = PCB_R + 0.1          # arm's inner face below the wall's foot: locates the board
+CLIP_LAND_TOP = STRIP_BOTTOM - 0.3  # where the arm steps in, clear of the wall's foot
 CLIP_Z_TOP = PCB_BOTTOM - CLIP_PLAY  # catch's bearing face
 CLIP_Z_BOT = CLIP_Z_TOP - CLIP_CATCH_H  # catch's lowest point
 CLIP_RELIEF_R = CLIP_R_IN - CLIP_RELIEF_GAP  # pocket floor radius
@@ -166,6 +176,24 @@ NOTCH_W = 2.4                      # tangential: the leads pass one above the ot
 NOTCH_R_IN, NOTCH_R_OUT = 38.3, 41.5  # radially through the whole wall
 NOTCH_TOP = TOP_LEAD_Z + LEAD_D / 2.0 + 0.4  # 2.6 below the roof's underside
 
+# The lens's flange sits on a shelf under the cup's roof. The cup prints
+# roof-down, so a flat shelf stuck 1.25 mm in over the flange's pocket with
+# nothing under it, and it printed stringy and curled (owner, 2026-12-18,
+# SEG-223). The shelf's face is now a 45-degree cone that starts at the roof's
+# opening on the bed, so every layer sits on the one below, and the flange's
+# lower outer corner is bevelled to match, SHELF_GAP off it. The cone holds the
+# lens up against the faceplate and centres it in the window.
+ROOF_R_IN = 35.65                  # the roof's opening, round the lens flange
+SHELF_R_IN, SHELF_R_OUT = 34.4, 36.2
+SHELF_BOTTOM = UNDER - 2.0
+SHELF_GAP = 0.2                    # between the flange's bevel and the cone
+
+
+def shelf_cone_r(z):
+    """The shelf's cone: the roof's opening at the faceplate, 1 mm in per mm down."""
+    return ROOF_R_IN + (z - UNDER)
+
+
 # Hard limits this variant exists to meet (Fusion clone, 2026-09-30, ENC_V 215.0):
 SCREEN7_CLEAR_R = 57.0             # 7in module's nearest point to the axis
 WINDOW_R = 33.7                    # coated Ø67 window in the faceplate
@@ -180,6 +208,12 @@ def diffuser():
     lens = annulus(LENS_R, LENS_BORE_R, UNDER - 1.2, 0.0)
     lens = lens.fuse(annulus(35.4, LENS_BORE_R, UNDER - 1.2, UNDER))
     lens = lens.cut(annulus(CHAMBER_R_OUT, CHAMBER_R_IN, UNDER - 1.21, -LENS_FACE_T))
+    z0 = UNDER - 1.3
+    bevel = (cq.Workplane("XZ")
+             .polyline([(shelf_cone_r(z0) - SHELF_GAP, z0), (36.0, z0), (36.0, UNDER),
+                        (shelf_cone_r(UNDER) - SHELF_GAP, UNDER)])
+             .close().revolve().val())
+    lens = lens.cut(bevel)
     entrance = (cq.Workplane("XZ")
                 .polyline([(CHAMBER_R_OUT, UNDER - 1.21), (33.41, UNDER - 1.21), (CHAMBER_R_OUT, UNDER - 0.40)])
                 .close().revolve().val())
@@ -210,15 +244,17 @@ def _sector(ro, ri, z0, z1, deg_c, width):
 
 
 def carrier_clip(deg_c):
-    """One snap arm: a bridge off the roof, the arm tapering down past the
-    carrier, and the catch under the board edge with its lead-in underneath."""
+    """One snap arm: solid with the wall down to its root, then tapering down
+    past the carrier, stepping in to the board's edge, and the catch under the
+    board edge with its lead-in underneath."""
     r_in = CLIP_R_IN
     c = CLIP_ROOT_CHAMFER
     profile = [(CUP_R - 0.4, UNDER), (r_in + CLIP_T_ROOT, UNDER),
                (r_in + CLIP_T_ROOT, CLIP_ROOT_Z), (r_in + CLIP_T_TIP, CLIP_Z_TOP),
-               (r_in + CLIP_T_TIP, CLIP_Z_BOT), (r_in, CLIP_Z_BOT),
+               (r_in + CLIP_T_TIP, CLIP_Z_BOT), (CLIP_LAND_R, CLIP_Z_BOT),
                (CLIP_CATCH_R, CLIP_Z_TOP - 0.2), (CLIP_CATCH_R, CLIP_Z_TOP),
-               (r_in, CLIP_Z_TOP), (r_in, CLIP_ROOT_Z - c), (r_in - c, CLIP_ROOT_Z),
+               (CLIP_LAND_R, CLIP_Z_TOP), (CLIP_LAND_R, CLIP_LAND_TOP), (r_in, CLIP_LAND_TOP),
+               (r_in, CLIP_ROOT_Z - c), (r_in - c, CLIP_ROOT_Z),
                (CUP_R - 0.4, CLIP_ROOT_Z)]
     span = degrees(CLIP_W / r_in)
     return (cq.Workplane("XZ").polyline(profile).close()
@@ -241,7 +277,7 @@ def clip_root_strain():
 
 def clip_relief(deg_c):
     """The pocket in the wall's outer face behind one arm, from the wall's foot
-    up to the roof's underside, where the arm's root joins the bridge."""
+    up to the arm's root, above which arm and wall are one."""
     return _sector(CUP_R + 0.01, CLIP_RELIEF_R, STRIP_BOTTOM - 0.01, CLIP_ROOT_Z,
                    deg_c, CLIP_W + 2 * CLIP_RELIEF_SIDE)
 
@@ -264,12 +300,16 @@ def seam_notch():
 
 
 def cup():
-    """Roof glued to the faceplate underside; the diffuser's flange rests on the
-    inner shelf; the wall carries the strip down to just above the carrier; three
+    """Roof glued to the faceplate underside; the diffuser's bevelled flange
+    rests on the inner shelf's cone; the wall carries the strip down to just above the carrier; three
     arms snap the carrier in place, each over a relief pocket in the wall; the
     seam notch lets the strip's leads out."""
-    roof = annulus(CUP_R, 35.65, ROOF_UNDER, UNDER)
-    shelf = annulus(36.2, 34.4, UNDER - 2.0, UNDER - 1.2)
+    roof = annulus(CUP_R, ROOF_R_IN, ROOF_UNDER, UNDER)
+    z1 = UNDER - (ROOF_R_IN - SHELF_R_IN)  # where the cone reaches the shelf's bore
+    shelf = (cq.Workplane("XZ")
+             .polyline([(ROOF_R_IN, UNDER), (SHELF_R_OUT, UNDER), (SHELF_R_OUT, SHELF_BOTTOM),
+                        (SHELF_R_IN, SHELF_BOTTOM), (SHELF_R_IN, z1)])
+             .close().revolve().val())
     wall = annulus(CUP_R, GLUE_R, STRIP_BOTTOM, UNDER)
     for a in CLIP_ANGLES:
         wall = wall.cut(clip_relief(a))
@@ -375,14 +415,17 @@ def check():
         f"cup r {CUP_R:.2f} leaves under 2 mm to the 7in module at r {SCREEN7_CLEAR_R}")
     assert LENS_R < WINDOW_R, "lens does not pass the coated window"
     assert 35.4 > WINDOW_R + 1.0, "diffuser flange does not reach under the faceplate"
-    assert LED_FACE_R > 36.2, "LED faces foul the cup's diffuser shelf"
+    assert LED_FACE_R > SHELF_R_OUT, "LED faces foul the cup's diffuser shelf"
+    assert shelf_cone_r(UNDER) - SHELF_GAP >= 35.4, "the flange's bevel cuts its top face"
+    assert shelf_cone_r(UNDER - 1.2) - SHELF_GAP > WINDOW_R + 0.3, "the bevel leaves the flange too narrow"
     assert STRIP_TOP <= UNDER - 2.0, "strip top reaches the shelf/roof"
     assert STRIP_BOTTOM > CARRIER_TOP, "strip edge reaches below the carrier PCB top"
     assert CUP_R < TOWER_CLEAR_R, "cup wall reaches the 7in tower's clearance"
     # the arms reach past it, at bearings away from the tower: test_console_ring.py
     # measures their full flex against the tower's STEP
     assert clip_root_strain() <= CLIP_STRAIN_MAX, "snap arm root strains too far"
-    assert CUP_R + CLIP_GAP > PCB_R + 0.2, "snap arms grip the board edge radially"
+    assert 0.05 <= CLIP_LAND_R - PCB_R <= 0.15, "the arms' land does not locate the board's edge"
+    assert CLIP_LAND_TOP < STRIP_BOTTOM - 0.2, "the arms' land reaches the wall's foot"
     assert CLIP_CATCH_R <= PCB_R - 0.6, "catch overlaps the board edge by too little"
     assert CLIP_CATCH_R > CARRIER_PARTS_R + 1.0, "catch reaches the carrier's underside parts"
     assert (ENC_BODY_HALF_W ** 2 + ENC_BODY_REACH ** 2) ** 0.5 + ENC_BODY_TOL < SEAT_HOLE_R, (

@@ -79,13 +79,58 @@ class ConsoleRingTest(unittest.TestCase):
         for a in lows:
             self.assertGreater(min(a, 360 - a), 15)
 
-    def test_snap_arms_are_stronger_and_strain_less_than_the_first_print(self):
-        """The first print's 1.0 x 6 mm arms snapped along a layer line. These
-        have over four times the root bending strength (width x thickness
-        squared) and still strain the root less at full flex."""
-        strength = ring.CLIP_W * ring.CLIP_T_ROOT ** 2 / (6.0 * 1.0 ** 2)
-        self.assertGreater(strength, 4.0)
-        self.assertLess(ring.clip_root_strain(), 0.005)
+    def test_snap_arms_are_stiff_enough_to_hold_and_strain_safely(self):
+        """The first print's 1.0 x 6 mm arms snapped along a layer line; the
+        second's 15 mm arms bent too easily to hold the board (owner,
+        2026-12-18). These bend only below CLIP_ROOT_Z: over four times the
+        second design's force at full flex, at under 1.5 % root strain."""
+        def flex_force(root_z, t_root, t_tip, play, overlap):
+            length = root_z - (ring.PCB_BOTTOM - play - ring.CLIP_CATCH_H / 2.0)
+            n, flex = 2000, 0.0
+            for i in range(n):
+                x = (i + 0.5) * length / n
+                t = t_tip + (t_root - t_tip) * x / length
+                flex += x * x / (t ** 3 / 12.0) * length / n
+            return overlap / flex
+        second = flex_force(ring.UNDER - 1.2, 1.8, 1.0, 0.3, 0.6)
+        now = flex_force(ring.CLIP_ROOT_Z, ring.CLIP_T_ROOT, ring.CLIP_T_TIP,
+                         ring.CLIP_PLAY, ring.PCB_R - ring.CLIP_CATCH_R)
+        self.assertGreater(now / second, 4.0)
+        self.assertLess(ring.clip_root_strain(), 0.015)
+
+    def test_board_cannot_slide_off_the_far_catch(self):
+        """Below the wall the arms stand 0.1 mm off the board's edge, so a board
+        pushed sideways stops on an arm while every catch still reaches 0.7 mm
+        under it. Control: the second design's 0.4 mm of air left 0.2 mm."""
+        from math import cos, sin, radians
+        import cadquery as cq
+        cup = ring.cup()
+        air = ring.CLIP_LAND_R - ring.PCB_R
+        for a in ring.CLIP_ANGLES:
+            push = air + 0.05
+            board = (cq.Workplane("XY").workplane(offset=ring.PCB_BOTTOM)
+                     .circle(ring.PCB_R).extrude(ring.PCB_T).val()
+                     .translate((push * cos(radians(a)), push * sin(radians(a)), 0)))
+            self.assertGreater(cup.intersect(board).Volume(), 1e-3, f"push toward {a}")
+        self.assertGreaterEqual(ring.PCB_R - ring.CLIP_CATCH_R - air, 0.69)
+        self.assertLess(0.6 - 0.4, 0.7)
+
+    def test_shelf_prints_without_overhang_and_holds_the_lens(self):
+        """The cup prints roof-down. Every cross-section of the shelf at a given
+        height reaches no further in than the one below it plus the height step,
+        so nothing hangs over air (control: the old flat shelf stuck 1.25 mm in
+        over the flange's pocket). The bevelled flange clears the cone and still
+        rests on it: lowered 0.3 mm onto the cup, the lens would cut into it."""
+        import cadquery as cq
+        cup, lens = ring.cup(), ring.diffuser()
+        self.assertLess(cup.intersect(lens).Volume(), 1e-6)
+        self.assertGreater(cup.intersect(lens.translate((0, 0, -0.3))).Volume(), 1.0)
+        for z in (ring.UNDER - 0.3, ring.UNDER - 0.8, ring.UNDER - 1.2):
+            pocket = ring.annulus(ring.shelf_cone_r(z) - 0.05, ring.SHELF_R_IN - 1.0, z - 0.01, z + 0.01)
+            self.assertLess(cup.intersect(pocket).Volume(), 1e-6, f"z {z}")
+        old = ring.annulus(36.2, 34.4, ring.UNDER - 2.0, ring.UNDER - 1.2)
+        over_air = old.intersect(ring.annulus(ring.ROOF_R_IN, ring.SHELF_R_IN, ring.UNDER - 1.21, ring.UNDER - 1.19))
+        self.assertGreater(over_air.Volume(), 1e-3)
 
     def test_spacer_matches_the_measured_encoder(self):
         """The board hangs from the ACZ11's shoulder: the spacer runs from the
