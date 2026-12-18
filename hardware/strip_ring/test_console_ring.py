@@ -49,9 +49,6 @@ class ConsoleRingTest(unittest.TestCase):
             self.assertLess(part.cut(lens).Volume(), 1e-6)
             # control: in the plain lens the same volume is open
             self.assertGreater(part.cut(*walls).Volume(), 10.0)
-        # below the taper the neck is as it was, clear of the carrier's joints
-        foot = ring.annulus(r_in + 1.0, r_in, ring.NECK_BOTTOM, ring.NECK_TAPER_Z)
-        self.assertLess(lens.intersect(foot).Volume(), 1e-6)
         # the face between the fills
         a = r_in + ring.NECK_EXTRA + ring.LENS_CORNER
         b = r_out - ring.LENS_CORNER
@@ -63,14 +60,16 @@ class ConsoleRingTest(unittest.TestCase):
     def test_carriers_soldered_pin_ends_stand_clear(self):
         """The carrier's THT parts solder on its top face, so their pin ends
         stand up under the lens's neck and the strip. Nothing of the lens or the
-        cup comes within THT_TAIL plus 0.3 mm of the board over the pads' radii,
-        at any rotation of the board."""
+        cup comes within 3 mm of the board over the pads' radii, at any rotation
+        of the board: the first printed lens, 2.9 mm above them, sat on them."""
         r_in, r_out = ring.CARRIER_TAILS_R
-        tails = ring.annulus(r_out, r_in, ring.CARRIER_TOP, ring.CARRIER_TOP + ring.THT_TAIL + 0.3)
+        tails = ring.annulus(r_out, r_in, ring.CARRIER_TOP, ring.CARRIER_TOP + 3.0)
         for part in (ring.diffuser(), ring.cup()):
             self.assertLess(part.intersect(tails).Volume(), 1e-6)
+        # the lens's neck now ends at the seat floor, 6 mm up
+        self.assertLess(ring.diffuser().intersect(ring.annulus(r_out, r_in, ring.CARRIER_TOP, ring.CARRIER_TOP + 5.5)).Volume(), 1e-6)
         # the strip's LEDs start higher still, and its backing lies outside the pads
-        self.assertGreater(ring.STRIP_BOTTOM + (ring.STRIP_W - ring.LED_SIDE) / 2 - ring.CARRIER_TOP, ring.THT_TAIL + 0.3)
+        self.assertGreater(ring.STRIP_BOTTOM + (ring.STRIP_W - ring.LED_SIDE) / 2 - ring.CARRIER_TOP, 3.0)
         self.assertGreater(ring.BACK_R - ring.FPC_T, r_out)
 
     def test_board_presses_in_snug_and_only_the_ribs_bear_on_it(self):

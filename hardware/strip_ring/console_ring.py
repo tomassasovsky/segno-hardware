@@ -87,7 +87,12 @@ ENC_BODY_HALF_W, ENC_BODY_REACH = 5.85, 7.25  # 11.7 wide; 7.25 of 13.75 on the 
 ENC_BODY_TOL = 0.3                 # drawing's general tolerance through 10 mm
 FRONT_JOINT_H = 2.0                # tallest solder joint on the carrier's front, measured;
                                    # U2, C1, C4 and J1 joints sit under the neck at r ~26
-NECK_BOTTOM = -13.2                # the diffuser neck's lower end
+# The neck ends at the seat floor's underside. Reaching on to -13.2 it left 2.9 mm
+# over those joints, and the printed lens sat on the carrier's pin ends (owner,
+# 2026-12-18); ending here leaves 6 mm at any rotation of the board. The light
+# that now passes under the neck reaches only the seat floor, which the black
+# retainer covers.
+NECK_BOTTOM = SEAT_TOP - 2.0
 # The lens carries the knob (SEG-219): the encoder stack clamps to the seat, so a
 # press runs up the 0.8 mm neck and across the 0.8 mm face to the flange on the
 # cup's shelf. Both ends of the face met their walls at sharp corners, the peak of
@@ -125,9 +130,8 @@ CARRIER_PARTS_R = 37.4             # outermost underside part (D1), measured in 
 # The carrier's THT parts (U2, J1, C1-C5, R1-R5, D1) sit on its underside, so
 # their soldered pin ends stand up from its top face, under the lens and the
 # strip. Their pads span these radii (segno_pedal_ring.kicad_pcb, pad plus
-# solder fillet); a trimmed lead stands up to THT_TAIL (IPC-A-610's longest).
+# solder fillet).
 CARRIER_TAILS_R = (12.0, 37.3)
-THT_TAIL = 2.3
 TOWER_CLEAR_R = 41.5               # segno_enclosure.S7T_RING_CLEAR_R (tower gate)
 TOWER_AIR = 0.3                    # the ring's least air to the printed 7in tower
 RING_CLEAR = 0.15                  # the bore's radial clearance round the board
