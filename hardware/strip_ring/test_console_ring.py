@@ -60,60 +60,58 @@ class ConsoleRingTest(unittest.TestCase):
         band = ring.annulus(b, a, face, 0.0)
         self.assertAlmostEqual(lens.intersect(band).Volume(), band.Volume(), places=3)
 
-    def test_snap_arms_hold_the_carrier_without_clamping_it(self):
-        """The carrier snap-mounts (#1090): at its nominal height the board
-        touches nothing of the cup, and if it drops the catches stop it."""
+    def test_board_presses_in_snug_and_only_the_ribs_bear_on_it(self):
+        """The carrier presses into the ring at the wall's foot (SEG-223): at its
+        height the board's edge cuts into every crush rib by RING_SQUEEZE and
+        touches no other part of the cup. Moved 0.3 mm sideways it would cut far
+        deeper, so it stays centred. Lifted 0.2 mm it would run into the wall's
+        foot, the stop above it."""
         import cadquery as cq
-        from math import atan2, degrees
         cup = ring.cup()
 
-        def board(dz):
+        def board(dx=0.0, dz=0.0, r=ring.PCB_R):
             return (cq.Workplane("XY").workplane(offset=ring.PCB_BOTTOM + dz)
-                    .circle(ring.PCB_R).extrude(ring.PCB_T).val())
-        self.assertLess(cup.intersect(board(0.0)).Volume(), 1e-6)
-        self.assertLess(cup.intersect(board(-ring.CLIP_PLAY + 0.01)).Volume(), 1e-6)
-        self.assertGreater(cup.intersect(board(-ring.CLIP_PLAY - 0.2)).Volume(), 1.0)
-        # three arms, none on the strip seam
-        lows = {round(degrees(atan2(v.Y, v.X))) % 360 for v in cup.Vertices()
-                if v.Z < ring.PCB_BOTTOM - ring.CLIP_PLAY - 0.5}
-        for a in lows:
-            self.assertGreater(min(a, 360 - a), 15)
+                    .circle(r).extrude(ring.PCB_T).val().translate((dx, 0, 0)))
+        bite = cup.intersect(board()).Volume()
+        self.assertGreater(bite, 0.5)
+        # only the ribs: shrink the board by the squeeze and nothing touches
+        self.assertLess(cup.intersect(board(r=ring.PCB_R - ring.RING_SQUEEZE - 0.01)).Volume(), 1e-6)
+        self.assertGreater(cup.intersect(board(dx=0.3)).Volume(), 2.0 * bite)
+        self.assertGreater(cup.intersect(board(dz=0.2, r=ring.PCB_R - 0.5)).Volume(), 1.0)
+        # twelve ribs, none in the lead slot
+        for i in range(ring.RIB_COUNT):
+            a = (ring.RIB_ANGLE0 + i * 360.0 / ring.RIB_COUNT) % 360.0
+            self.assertGreater(min(a, 360 - a), 10)
 
-    def test_snap_arms_are_stiff_enough_to_hold_and_strain_safely(self):
-        """The first print's 1.0 x 6 mm arms snapped along a layer line; the
-        second's 15 mm arms bent too easily to hold the board (owner,
-        2026-12-18). These bend only below CLIP_ROOT_Z: over four times the
-        second design's force at full flex, at under 1.5 % root strain."""
-        def flex_force(root_z, t_root, t_tip, play, overlap):
-            length = root_z - (ring.PCB_BOTTOM - play - ring.CLIP_CATCH_H / 2.0)
-            n, flex = 2000, 0.0
-            for i in range(n):
-                x = (i + 0.5) * length / n
-                t = t_tip + (t_root - t_tip) * x / length
-                flex += x * x / (t ** 3 / 12.0) * length / n
-            return overlap / flex
-        second = flex_force(ring.UNDER - 1.2, 1.8, 1.0, 0.3, 0.6)
-        now = flex_force(ring.CLIP_ROOT_Z, ring.CLIP_T_ROOT, ring.CLIP_T_TIP,
-                         ring.CLIP_PLAY, ring.PCB_R - ring.CLIP_CATCH_R)
-        self.assertGreater(now / second, 4.0)
-        self.assertLess(ring.clip_root_strain(), 0.015)
-
-    def test_board_cannot_slide_off_the_far_catch(self):
-        """Below the wall the arms stand 0.1 mm off the board's edge, so a board
-        pushed sideways stops on an arm while every catch still reaches 0.7 mm
-        under it. Control: the second design's 0.4 mm of air left 0.2 mm."""
-        from math import cos, sin, radians
+    def test_lead_slot_runs_through_the_ring(self):
+        """The strip's leads leave through the seam slot; DIN runs down past the
+        board's edge, so the slot is open through the ring to below it."""
         import cadquery as cq
+        from math import radians, cos, sin
         cup = ring.cup()
-        air = ring.CLIP_LAND_R - ring.PCB_R
-        for a in ring.CLIP_ANGLES:
-            push = air + 0.05
-            board = (cq.Workplane("XY").workplane(offset=ring.PCB_BOTTOM)
-                     .circle(ring.PCB_R).extrude(ring.PCB_T).val()
-                     .translate((push * cos(radians(a)), push * sin(radians(a)), 0)))
-            self.assertGreater(cup.intersect(board).Volume(), 1e-3, f"push toward {a}")
-        self.assertGreaterEqual(ring.PCB_R - ring.CLIP_CATCH_R - air, 0.69)
-        self.assertLess(0.6 - 0.4, 0.7)
+        a = radians(ring.NOTCH_THETA)
+        for z in (ring.STRIP_BOTTOM - 0.5, ring.PCB_BOTTOM, ring.RING_BOTTOM + 0.1):
+            probe = cq.Solid.makeSphere(0.5, cq.Vector(40.8 * cos(a), 40.8 * sin(a), z))
+            self.assertLess(cup.intersect(probe).Volume(), 1e-6, f"z {z}")
+
+    def test_ring_clears_the_printed_7in_tower(self):
+        """The ring runs right round the cup, so it passes the printed tower's
+        nearest bearing; it stays TOWER_AIR clear of the tower's STEP."""
+        import cadquery as cq
+        enclosure_dir = Path(__file__).resolve().parents[1] / "enclosure"
+        sys.path.insert(0, str(enclosure_dir))
+        import segno_enclosure as enclosure
+        tower = cq.importers.importStep(
+            str(enclosure_dir / "out" / "segno_screen7_tower.step")).val()
+        under, n = enclosure.screen7_tower_encoder_axis()
+        n = cq.Vector(*n).normalized()
+        x = cq.Vector(1, 0, 0)
+        y = n.cross(x)
+        o = cq.Vector(*under) + n * ring.FACEPLATE_T  # ring z = 0: faceplate top
+        to_tower = cq.Matrix([[x.x, y.x, n.x, o.x], [x.y, y.y, n.y, o.y],
+                              [x.z, y.z, n.z, o.z]])
+        self.assertGreater(ring.carrier_ring().transformGeometry(to_tower).distance(tower),
+                           ring.TOWER_AIR)
 
     def test_shelf_prints_without_overhang_and_holds_the_lens(self):
         """The cup prints roof-down. Every cross-section of the shelf at a given
@@ -157,49 +155,11 @@ class ConsoleRingTest(unittest.TestCase):
         old_seat = ring.annulus(ring.SEAT_R, 9.25, ring.SEAT_TOP - 2.0, ring.SEAT_TOP)
         self.assertGreater(old_seat.intersect(body).Volume(), 0.1)
 
-    def test_relief_opens_the_gap_behind_every_arm(self):
-        """Behind each arm, from the wall's foot up to the root chamfer, the half
-        millimetre next to the arm's inner face is air, so the print cannot fuse
-        arm and wall. Control: the plain wall does fill that zone."""
-        r_in = ring.CUP_R + ring.CLIP_GAP
-        cup = ring.cup()
-        plain_wall = ring.annulus(ring.CUP_R, ring.GLUE_R, ring.STRIP_BOTTOM, ring.UNDER)
-        for a in ring.CLIP_ANGLES:
-            zone = ring._sector(r_in, r_in - 0.5, ring.STRIP_BOTTOM,
-                                ring.CLIP_ROOT_Z - ring.CLIP_ROOT_CHAMFER, a, ring.CLIP_W)
-            self.assertLess(cup.intersect(zone).Volume(), 1e-6, f"arm at {a}")
-            self.assertGreater(plain_wall.intersect(zone).Volume(), 1.0, f"control at {a}")
-
-    def test_flexed_arms_clear_the_printed_7in_tower(self):
-        """While the board's edge pushes the catches out, the arms sweep 1 mm
-        further out; that sweep stays TOWER_FLEX_AIR clear of the printed tower,
-        so no notch is needed. Control: an arm turned to 90 deg, the tower's
-        nearest bearing, would not clear it."""
-        import cadquery as cq
-        enclosure_dir = Path(__file__).resolve().parents[1] / "enclosure"
-        sys.path.insert(0, str(enclosure_dir))
-        import segno_enclosure as enclosure
-        tower = cq.importers.importStep(
-            str(enclosure_dir / "out" / "segno_screen7_tower.step")).val()
-        under, n = enclosure.screen7_tower_encoder_axis()
-        n = cq.Vector(*n).normalized()
-        x = cq.Vector(1, 0, 0)
-        y = n.cross(x)
-        o = cq.Vector(*under) + n * ring.FACEPLATE_T  # ring z = 0: faceplate top
-        to_tower = cq.Matrix([[x.x, y.x, n.x, o.x], [x.y, y.y, n.y, o.y],
-                              [x.z, y.z, n.z, o.z]])
-
-        def gap(shape):
-            return shape.transformGeometry(to_tower).distance(tower)
-        for a in ring.CLIP_ANGLES:
-            self.assertGreater(gap(ring.clip_flex_envelope(a)), ring.TOWER_FLEX_AIR, f"arm at {a}")
-        self.assertLess(gap(ring.clip_flex_envelope(90.0)), ring.TOWER_FLEX_AIR)
-
     def test_seam_notch_lets_the_leads_out_and_leaves_the_rest_whole(self):
         """The strip's leads leave the cup through a slot in the wall at the
         seam (SEG-118): open at the wall's foot, up past the top lead, through
         the whole wall. It cuts nothing of the glue band outside the seam gap,
-        stays clear of every arm and its relief, and leaves the roof whole."""
+        and leaves the roof whole."""
         import cadquery as cq
         from math import degrees
         cup = ring.cup()
@@ -220,10 +180,7 @@ class ConsoleRingTest(unittest.TestCase):
                            ring.STRIP_TOP + 0.1, 0.0, 2 * ring.NEUTRAL_R * half_gap / degrees(1))
         band = band.cut(gap)
         self.assertAlmostEqual(cup.intersect(band).Volume(), band.Volume(), places=3)
-        # clear of the arms and their reliefs, and below the roof
-        for a in ring.CLIP_ANGLES:
-            self.assertGreater(slot.distance(ring.carrier_clip(a)), 10.0, f"arm at {a}")
-            self.assertGreater(slot.distance(ring.clip_relief(a)), 10.0, f"relief at {a}")
+        # below the roof
         roof = ring.annulus(ring.CUP_R, 35.65, ring.ROOF_UNDER, ring.UNDER)
         self.assertLess(slot.intersect(roof).Volume(), 1e-6)
         # it takes out the wall in the slot and nothing else
