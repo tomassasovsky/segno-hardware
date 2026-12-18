@@ -117,14 +117,16 @@ KNOB_BOTTOM = 1.0                  # knob pushed on to this far above the face, 
 # vertical crush ribs stand RING_SQUEEZE into the board's edge. Each rib's tip
 # shaves or flattens as the board goes in, so the fit stays tight over the
 # print's tolerance. A 45-degree chamfer at the ring's mouth starts the board
-# straight. The strip seam's lead slot runs down through the ring.
+# straight. The strip seam's lead slot runs down through the ring. A test print
+# of the ring alone at 0.05, 0.10, 0.15 and 0.20 mm held the board best at 0.10.
 PCB_R, PCB_T = 40.0, 1.6           # v3 carrier: Ø80 Edge.Cuts circle, 1.6 mm FR4
 PCB_BOTTOM = CARRIER_TOP - PCB_T
 CARRIER_PARTS_R = 37.4             # outermost underside part (D1), measured in Fusion
 TOWER_CLEAR_R = 41.5               # segno_enclosure.S7T_RING_CLEAR_R (tower gate)
 TOWER_AIR = 0.3                    # the ring's least air to the printed 7in tower
 RING_CLEAR = 0.15                  # the bore's radial clearance round the board
-RING_SQUEEZE = 0.15                # each rib's tip inside the board's edge
+RING_SQUEEZE = 0.10                # each rib's tip inside the board's edge: the
+                                   # owner's pick from a 0.05-0.20 test print (2026-12-18)
 RING_R_IN = PCB_R + RING_CLEAR
 RING_R_OUT = 41.3
 RING_BOTTOM = PCB_BOTTOM - 0.8     # below the board: the mouth and the ribs' lead-in
