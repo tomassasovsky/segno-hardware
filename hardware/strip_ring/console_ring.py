@@ -136,7 +136,7 @@ RIB_ANGLE0 = 15.0                  # deg; keeps every rib off the strip seam at 
 
 # Seam notch for the strip's leads (SEG-118). The owner solders the strip's DIN to
 # the carrier's J3 pad 1 on its underside, so the joint stays reachable after the
-# carrier clicks into the cup; +5V and GND go to the near-ring AUX split. All three
+# carrier presses into the cup; +5V and GND go to the near-ring AUX split. All three
 # leads leave the strip's ends into the seam gap and pass out through a slot in the
 # wall; DIN then runs down the outside of the cup and turns in under the board's
 # edge. The slot is a straight cut of
