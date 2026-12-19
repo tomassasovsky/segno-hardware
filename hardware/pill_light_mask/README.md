@@ -93,12 +93,11 @@ hit the support beam's top pad behind each front-row pill (owner, 2026-12-19),
 so the long sides are open now. With 1.2 mm end walls the corners bent away
 from the ribs and did not hold the lens (owner, 2026-12-19), so the carrier runs
 4 mm past the pocket at each end and each rib has about 4 mm of wall behind it.
-That carrier still hit the beam: on the console the pad reaches 2 to 3 mm further
-forward than drawn (owner, 2026-12-19). So the back side is stepped 3.5 mm,
-the rear ribs moved round the end arcs clear of the step, and the leads leave
-through the floor, since end slots would cut the rear corners loose. The lens
-flange still reaches 0.2 mm below the pad's drawn top face; if the lid does not
-sit flat, sand the back underside edge of the flange. Nothing of the carrier rises
+This carrier holds the lens, but on the console it still touched the beam's pad
+(owner, 2026-12-19): the gap as built is smaller than the 1.47 mm drawn. The
+carrier cannot be narrower than its 12 mm strip allows. A carrier stepped back
+on its rear side was drawn and dropped: the wall under the step would land on
+the pad as the lid comes down. Nothing of the carrier rises
 above the flange top, so the lens still meets the sheet on its pads.
 
 The mounting flange is the Z=0 datum. Four pads project to Z=0.2, defining the
@@ -128,11 +127,8 @@ set does not change the existing Fusion documents or the production metal files.
 - Mounting flange: **1.2 mm**; carrier cavity: **66.6 × 12.6 mm**.
 - Flange pocket: **68.2 × 14.2 mm**, 1.2 mm deep, open along the long sides, four 0.5 mm crush ribs in the corners.
 - Collar slip clearance: **0.25 mm per side** around the carrier.
-- Wire exits: **3 × 7 mm** through the carrier's floor, just past each end of
-  the strip. The leads go straight down.
-- Rear step: the carrier's back side (toward the beam) is cut back **3.5 mm**
-  from the flange top down to the LED tops, so the beam's top pad slides into
-  it. Fit the carrier with the step toward the back of the console.
+- Wire exits: **8 mm wide** at each end. The carrier slots are open upward;
+  the collar covers their upper portion and leaves exits below the LED plane.
 
 ## Assemble now, mount later
 
