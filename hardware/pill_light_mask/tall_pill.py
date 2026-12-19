@@ -53,8 +53,12 @@ LENS_WIDTH = enclosure.LED_SLOT_H + LENS_OVERSIZE
 # LED_BEAM_MIN); a wall along the long sides, as first printed, made the
 # carrier 16.6 mm wide and it hit the beam on the console (owner, 2026-12-19).
 # So the pocket's long sides are open and only its corners hold the flange.
+# With 1.2 mm at the ends the corner walls were thin crescents that bent away
+# from the ribs and did not hold the lens (owner, 2026-12-19). The ends are
+# solid blocks now: the carrier runs 4 mm past the pocket at each end, which
+# leaves about 4 mm of wall behind each rib. The pills are 101 mm apart.
 POCKET_CLEAR = 0.1  # Per side, flange to pocket wall.
-POCKET_WALL = 1.2  # At the ends, along the length.
+POCKET_WALL = 4.0  # At the ends, along the length.
 RIB_R = 0.5
 RIB_IN = 0.5  # How far each rib stands into the pocket.
 RIB_Y = 5.0  # Rib height off the centreline, on the pocket's corner arcs.

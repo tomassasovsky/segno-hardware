@@ -9,7 +9,7 @@ removable black bench collar, then under the manufactured sheet metal.
 parts from the two sets.** The original 60 × 6 mm panel cutout and 68 × 14 mm
 lens flange are preserved. All added depth goes inside the enclosure. The lens
 flange presses into a pocket on top of the carrier (SEG-222). The carrier is
-70.6 × 14 mm, no wider than the flange, so it clears the support beam.
+76.2 × 14 mm, no wider than the flange, so it clears the support beam.
 
 The owner printed the revised pill and reported much better light on
 2026-09-23. For mounting it behind the existing printed pedal cradles before
@@ -90,7 +90,9 @@ and squashes as the flange is pressed in by hand. Nothing flexes. Of ribs 0.2,
 0.35 and 0.5 mm printed in PETG, 0.5 held firmly (2026-12-18), with three ribs
 on each long side. Those long-side walls made the carrier 16.6 mm wide, and it
 hit the support beam's top pad behind each front-row pill (owner, 2026-12-19),
-so the long sides are open now. The corner-rib grip has not been printed yet. Nothing of the carrier rises
+so the long sides are open now. With 1.2 mm end walls the corners bent away
+from the ribs and did not hold the lens (owner, 2026-12-19), so the carrier runs
+4 mm past the pocket at each end and each rib has about 4 mm of wall behind it. Nothing of the carrier rises
 above the flange top, so the lens still meets the sheet on its pads.
 
 The mounting flange is the Z=0 datum. Four pads project to Z=0.2, defining the
@@ -110,8 +112,8 @@ set does not change the existing Fusion documents or the production metal files.
 
 ## Dimensions
 
-- Bench assembly with collar: **74.3 × 17.7 × 10.13 mm**.
-- Installed carrier footprint: **70.6 × 14 mm**; lens flange **68 × 14 mm**.
+- Bench assembly with collar: **79.9 × 17.7 × 10.13 mm**.
+- Installed carrier footprint: **76.2 × 14 mm**; lens flange **68 × 14 mm**.
 - Depth below the sheet underside: **8.13 mm**; the lens face is flush above it.
 - Solid glue bed: **2 mm**; supports the complete nominal 55.56 × 12 mm strip,
   including end pads and cut-length allowance up to 56.96 mm.
