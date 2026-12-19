@@ -7,7 +7,9 @@ removable black bench collar, then under the manufactured sheet metal.
 
 **This corrected set replaces the earlier flat, recessed bench cap. Do not mix
 parts from the two sets.** The original 60 × 6 mm panel cutout and 68 × 14 mm
-mounting footprint are preserved. All added depth goes inside the enclosure.
+lens flange are preserved. All added depth goes inside the enclosure. The lens
+flange presses into a pocket on top of the carrier (SEG-222). The carrier is
+76.2 × 14 mm, no wider than the flange, so it clears the support beam.
 
 The owner printed the revised pill and reported much better light on
 2026-09-23. For mounting it behind the existing printed pedal cradles before
@@ -30,9 +32,12 @@ it does not establish filament transmission or predict measured brightness.
 
 | Part | File | Material and print orientation |
 |---|---|---|
-| Carrier with full glue bed | `out/tall_pill_base.stl` | Black PLA; flat floor down |
-| Flush lens and mounting flange | `out/tall_pill_diffuser.stl` | White PLA; wide flange down, narrow lens up |
+| Carrier with full glue bed | `out/tall_pill_base.stl` | Black PETG; flat floor down |
+| Flush lens and mounting flange | `out/tall_pill_diffuser.stl` | White PETG; wide flange down, narrow lens up |
 | Temporary bench collar | `out/tall_pill_mask.stl` | Black PLA; bezel face down |
+
+The nose and the crush ribs were sized by fit tests printed in PETG. PLA is
+stiffer: test one carrier and lens before printing a set in it.
 
 The `out/` files are built, not tracked: run `hardware/build.sh`, or take them
 from a PR's `hardware-outputs` artifact or the latest `fab-*` release.
@@ -41,7 +46,7 @@ Start with a 0.4 mm nozzle and 0.2 mm layers. Check the sliced preview:
 
 - The 2 mm floor must be solid beneath the entire strip and its end pads.
 - The white optical face is 0.8 mm, or four solid layers. Its first layer is a
-  **4.2 mm bridge across the narrow dimension** of the lens cavity. Set bridge
+  **4.7 mm bridge across the narrow dimension** of the lens cavity. Set bridge
   paths across that short span, not along the roughly 58 mm length. Keep support
   out of the optical cavity; this short bridge must be checked on the first print.
 - Four seating pads stand 0.2 mm above the mounting flange. Preserve these pads;
@@ -72,8 +77,28 @@ files are alongside the STLs.
 
 ## How the flush mounting works
 
-The white lens has a **59.8 × 5.8 mm nose** that enters the existing **60 × 6 mm
+The white lens has a **60.3 × 6.3 mm nose** that enters the existing **60 × 6 mm
 slot** from underneath. Its wider **68 × 14 mm flange** stays behind the sheet.
+The nose is drawn 0.3 mm over the slot on purpose: printed in PETG, that size
+fits the painted slot snugly, while the 59.8 × 5.8 nose drawn before was
+loose (two fit tests on the faceplate, 2026-12-17).
+
+The carrier's end walls rise 1.2 mm around the flange's rounded ends, to the
+flange top, so the flange sits in a pocket 0.1 mm a side larger than it. A
+vertical crush rib in each of the pocket's four corners stands 0.5 mm into it
+and squashes as the flange is pressed in by hand. Nothing flexes. Of ribs 0.2,
+0.35 and 0.5 mm printed in PETG, 0.5 held firmly (2026-12-18), with three ribs
+on each long side. Those long-side walls made the carrier 16.6 mm wide, and it
+hit the support beam's top pad behind each front-row pill (owner, 2026-12-19),
+so the long sides are open now. With 1.2 mm end walls the corners bent away
+from the ribs and did not hold the lens (owner, 2026-12-19), so the carrier runs
+4 mm past the pocket at each end and each rib has about 4 mm of wall behind it.
+This carrier holds the lens, but on the console it still touched the beam's pad
+(owner, 2026-12-19): the gap as built is smaller than the 1.47 mm drawn. The
+carrier cannot be narrower than its 12 mm strip allows. A carrier stepped back
+on its rear side was drawn and dropped: the wall under the step would land on
+the pad as the lid comes down. Nothing of the carrier rises
+above the flange top, so the lens still meets the sheet on its pads.
 
 The mounting flange is the Z=0 datum. Four pads project to Z=0.2, defining the
 sheet underside and the existing 0.2 mm adhesive space. The 2 mm sheet therefore
@@ -92,15 +117,16 @@ set does not change the existing Fusion documents or the production metal files.
 
 ## Dimensions
 
-- Bench assembly with collar: **71.7 × 17.7 × 10.13 mm**.
-- Installed lens/carrier footprint: **68 × 14 mm**, matching the original part.
+- Bench assembly with collar: **79.9 × 17.7 × 10.13 mm**.
+- Installed carrier footprint: **76.2 × 14 mm**; lens flange **68 × 14 mm**.
 - Depth below the sheet underside: **8.13 mm**; the lens face is flush above it.
 - Solid glue bed: **2 mm**; supports the complete nominal 55.56 × 12 mm strip,
   including end pads and cut-length allowance up to 56.96 mm.
 - Strip adhesive allowance: **0.2 mm**. A thick glue mound reduces the air gap.
 - Nominal LED-to-optical-roof air gap: **5 mm**; white optical roof: **0.8 mm**.
 - Mounting flange: **1.2 mm**; carrier cavity: **66.6 × 12.6 mm**.
-- Collar slip clearance: **0.25 mm per side** around the carrier/flange.
+- Flange pocket: **68.2 × 14.2 mm**, 1.2 mm deep, open along the long sides, four 0.5 mm crush ribs in the corners.
+- Collar slip clearance: **0.25 mm per side** around the carrier.
 - Wire exits: **8 mm wide** at each end. The carrier slots are open upward;
   the collar covers their upper portion and leaves exits below the LED plane.
 
@@ -109,17 +135,19 @@ set does not change the existing Fusion documents or the production metal files.
 1. Solder and electrically test the strip. Dry-fit it in the carrier, centered
    along the bed. The complete back of the flexible PCB rests on the floor.
 2. Bond that flat back with a thin adhesive layer suitable for the backing and
-   PLA. Its existing adhesive may be used if it sticks securely to the bed.
+   PETG. Its existing adhesive may be used if it sticks securely to the bed.
 3. Route the wires past the end pads and down through the floor reliefs. Secure
    the outgoing cable separately so pulling it cannot load the solder pads;
    the openings provide clearance, not strain relief.
-4. Set the white flange on the carrier rim, keeping its narrow nose upward.
+4. Press the white flange into the carrier's pocket, narrow nose upward,
+   until it sits flat on the rim. The ribs hold it.
    The flange remains vertically clear of the LED packages even if shifted;
    it never locates itself against the PCB edge.
 5. Lower the black collar over the assembly. For the first test, use small tape
    tabs beneath the base and up the outer collar, clear of the wire exits. The
-   parts are a slip fit and do not latch together. After checking the light,
-   bond the lens flange to the carrier rim; keep the outer collar removable.
+   collar is a slip fit and does not latch. After checking the light, run a
+   thin bead of glue around the flange edge in the pocket, keeping it off the
+   four pads and the lens face; keep the outer collar removable.
 6. When the metal arrives, remove the collar, insert the lens through the slot
    from inside, and seat all four pads against the sheet underside. Bond the
    flange beneath the sheet while keeping glue off the pad tops and optical face.
