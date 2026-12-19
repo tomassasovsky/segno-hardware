@@ -6,6 +6,7 @@ The lens flange presses into a pocket on top of the carrier, held by crush
 ribs, and is then glued; nothing flexes.
 """
 
+import math
 from pathlib import Path
 import sys
 
@@ -43,19 +44,24 @@ MASK_TOP = FACE_TOP
 LENS_OVERSIZE = 0.3
 LENS_LENGTH = enclosure.LED_SLOT_W + LENS_OVERSIZE
 LENS_WIDTH = enclosure.LED_SLOT_H + LENS_OVERSIZE
-# The carrier's wall rises around the lens flange, up to the flange top, so the
-# flange presses into a pocket. Three vertical crush ribs on each long side of
-# the pocket squash as it goes in. 0.5 mm was firm by hand of 0.2 / 0.35 / 0.5
-# printed in PETG, 2026-12-18 (SEG-222).
+# The carrier's wall rises around the ends of the lens flange, up to the flange
+# top, so the flange presses into a pocket. A vertical crush rib in each of the
+# pocket's four rounded corners squashes as it goes in. 0.5 mm was firm by hand
+# of 0.2 / 0.35 / 0.5 printed in PETG, 2026-12-18 (SEG-222).
+# The carrier is no wider than the flange. The support beam's top pad runs
+# 1.47 mm behind the flange of each front-row pill (segno_enclosure.py,
+# LED_BEAM_MIN); a wall along the long sides, as first printed, made the
+# carrier 16.6 mm wide and it hit the beam on the console (owner, 2026-12-19).
+# So the pocket's long sides are open and only its corners hold the flange.
 POCKET_CLEAR = 0.1  # Per side, flange to pocket wall.
-POCKET_WALL = 1.2
+POCKET_WALL = 1.2  # At the ends, along the length.
 RIB_R = 0.5
 RIB_IN = 0.5  # How far each rib stands into the pocket.
-RIB_X = (-20.0, 0.0, 20.0)
+RIB_Y = 5.0  # Rib height off the centreline, on the pocket's corner arcs.
 POCKET_LENGTH = LENGTH + 2 * POCKET_CLEAR
 POCKET_WIDTH = WIDTH + 2 * POCKET_CLEAR
 CARRIER_LENGTH = POCKET_LENGTH + 2 * POCKET_WALL
-CARRIER_WIDTH = POCKET_WIDTH + 2 * POCKET_WALL
+CARRIER_WIDTH = WIDTH
 WIRE_WIDTH = 8.0
 WIRE_TOP = BASE_BOTTOM + 3.5  # Below the LED emitting plane.
 WIRE_FLOOR = BASE_BOTTOM + 0.6
@@ -81,11 +87,20 @@ def wire_relief(bottom, top):
 
 
 def ribs():
-    """The crush ribs: the only carrier material inside the flange outline."""
+    """The crush ribs: the only carrier material inside the flange outline.
+
+    One on each corner arc of the pocket, standing RIB_IN in along its radius,
+    clear of the wire exits at the ends.
+    """
+    radius = POCKET_WIDTH / 2
+    centre_x = POCKET_LENGTH / 2 - radius
+    reach = math.sqrt(radius ** 2 - RIB_Y ** 2)
+    scale = (radius + RIB_R - RIB_IN) / radius
     cuts = cq.Workplane("XY")
-    for x in RIB_X:
-        for side in (-1, 1):
-            y = side * (POCKET_WIDTH / 2 + RIB_R - RIB_IN)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            x = sx * (centre_x + reach * scale)
+            y = sy * RIB_Y * scale
             cuts = cuts.add(cq.Workplane("XY").workplane(offset=-FLANGE_T)
                             .center(x, y).circle(RIB_R).extrude(FLANGE_T))
     return cuts
@@ -93,8 +108,8 @@ def ribs():
 
 def build():
     # The tray and its full-depth glue bed are ONE part, with no gripping lips.
-    # Its outer wall rises to the flange top and holds the lens flange in a
-    # pocket. Wire slots remain open at the top, through that wall too.
+    # Its end walls rise to the flange top and hold the lens flange in a pocket
+    # open along both long sides. Wire slots stay open through those walls.
     base = stadium(CARRIER_LENGTH, CARRIER_WIDTH, BASE_BOTTOM, -BASE_BOTTOM)
     base = base.cut(stadium(
         LENGTH - 2 * CARRIER_WALL, WIDTH - 2 * CARRIER_WALL,

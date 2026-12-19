@@ -8,8 +8,8 @@ removable black bench collar, then under the manufactured sheet metal.
 **This corrected set replaces the earlier flat, recessed bench cap. Do not mix
 parts from the two sets.** The original 60 × 6 mm panel cutout and 68 × 14 mm
 lens flange are preserved. All added depth goes inside the enclosure. The lens
-flange presses into a pocket on top of the carrier (SEG-222), which makes the
-carrier 70.6 × 16.6 mm.
+flange presses into a pocket on top of the carrier (SEG-222). The carrier is
+70.6 × 14 mm, no wider than the flange, so it clears the support beam.
 
 The owner printed the revised pill and reported much better light on
 2026-09-23. For mounting it behind the existing printed pedal cradles before
@@ -83,11 +83,14 @@ The nose is drawn 0.3 mm over the slot on purpose: printed in PETG, that size
 fits the painted slot snugly, while the 59.8 × 5.8 nose drawn before was
 loose (two fit tests on the faceplate, 2026-12-17).
 
-The carrier's outer wall rises 1.2 mm around the flange, to the flange top,
-so the flange sits in a pocket 0.1 mm a side larger than it. Three vertical
-crush ribs on each long side of the pocket stand 0.5 mm into it and squash as
-the flange is pressed in by hand. Nothing flexes. Of ribs 0.2, 0.35 and 0.5 mm
-printed in PETG, 0.5 held firmly (2026-12-18). Nothing of the carrier rises
+The carrier's end walls rise 1.2 mm around the flange's rounded ends, to the
+flange top, so the flange sits in a pocket 0.1 mm a side larger than it. A
+vertical crush rib in each of the pocket's four corners stands 0.5 mm into it
+and squashes as the flange is pressed in by hand. Nothing flexes. Of ribs 0.2,
+0.35 and 0.5 mm printed in PETG, 0.5 held firmly (2026-12-18), with three ribs
+on each long side. Those long-side walls made the carrier 16.6 mm wide, and it
+hit the support beam's top pad behind each front-row pill (owner, 2026-12-19),
+so the long sides are open now. The corner-rib grip has not been printed yet. Nothing of the carrier rises
 above the flange top, so the lens still meets the sheet on its pads.
 
 The mounting flange is the Z=0 datum. Four pads project to Z=0.2, defining the
@@ -107,15 +110,15 @@ set does not change the existing Fusion documents or the production metal files.
 
 ## Dimensions
 
-- Bench assembly with collar: **74.3 × 20.3 × 10.13 mm**.
-- Installed carrier footprint: **70.6 × 16.6 mm**; lens flange **68 × 14 mm**.
+- Bench assembly with collar: **74.3 × 17.7 × 10.13 mm**.
+- Installed carrier footprint: **70.6 × 14 mm**; lens flange **68 × 14 mm**.
 - Depth below the sheet underside: **8.13 mm**; the lens face is flush above it.
 - Solid glue bed: **2 mm**; supports the complete nominal 55.56 × 12 mm strip,
   including end pads and cut-length allowance up to 56.96 mm.
 - Strip adhesive allowance: **0.2 mm**. A thick glue mound reduces the air gap.
 - Nominal LED-to-optical-roof air gap: **5 mm**; white optical roof: **0.8 mm**.
 - Mounting flange: **1.2 mm**; carrier cavity: **66.6 × 12.6 mm**.
-- Flange pocket: **68.2 × 14.2 mm**, 1.2 mm deep, six 0.5 mm crush ribs.
+- Flange pocket: **68.2 × 14.2 mm**, 1.2 mm deep, open along the long sides, four 0.5 mm crush ribs in the corners.
 - Collar slip clearance: **0.25 mm per side** around the carrier.
 - Wire exits: **8 mm wide** at each end. The carrier slots are open upward;
   the collar covers their upper portion and leaves exits below the LED plane.

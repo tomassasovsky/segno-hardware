@@ -105,6 +105,10 @@ def check(parts):
     assert abs(contact.Volume() - 4 * 8 * 1.2 * 0.01) < 1e-5
     for drop in (0.2, 2, 6, 12):
         assert panel.cut(rim).intersect(parts["diffuser"].translate((0, 0, -drop))).Volume() < 1e-6
+    # The carrier is no wider than the lens flange, so the enclosure's
+    # LED_BEAM_MIN check, which measures the flange, also covers the carrier:
+    # the beam's top pad runs behind each front-row pill.
+    assert parts["base"].BoundingBox().ylen <= p.WIDTH + 1e-6
     # Keep everything below the panel inside the carrier's footprint.
     envelope = p.stadium(p.CARRIER_LENGTH, p.CARRIER_WIDTH, p.BASE_BOTTOM, -p.BASE_BOTTOM).val()
     lower = box(100, 100, -p.BASE_BOTTOM, (0, 0, p.BASE_BOTTOM / 2))
