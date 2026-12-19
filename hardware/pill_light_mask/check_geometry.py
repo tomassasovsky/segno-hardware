@@ -77,12 +77,16 @@ def check(parts):
             assert solid.intersect(package).Volume() < 1e-6
             assert solid.intersect(light_path).Volume() < 1e-6
 
-    # Each outlet clears a bundle 7 mm wide and 2 mm high after it bends down
-    # beyond the strip's solder pads. This is a routing envelope, not strain relief.
+    # Each lead bundle, 7 mm wide, passes down through the carrier's floor just
+    # past its end of the strip: no carrier or lens material in the way.
+    # This is a routing envelope, not strain relief.
     for direction in (-1, 1):
-        cable = box(10, 7, 2, (direction * (p.WIRE_START + 5), 0, p.BASE_BOTTOM + 1.9))
-        for solid in parts.values():
-            assert solid.intersect(cable).Volume() < 1e-6
+        length = p.FLOOR_EXIT_END - p.WIRE_START - 0.2
+        cable = box(length, p.FLOOR_EXIT_W - 0.2, p.BED_TOP - p.BASE_BOTTOM + 4,
+                    (direction * (p.WIRE_START + 0.1 + length / 2), 0,
+                     (p.BED_TOP + p.BASE_BOTTOM - 4) / 2))
+        for name in ("base", "diffuser"):
+            assert parts[name].intersect(cable).Volume() < 1e-6, name
 
     # The mask can be lifted off; no clips or hidden undercuts trap the cap.
     for lift in (0.2, 2, 6, 12):
@@ -109,6 +113,11 @@ def check(parts):
     # LED_BEAM_MIN check, which measures the flange, also covers the carrier:
     # the beam's top pad runs behind each front-row pill.
     assert parts["base"].BoundingBox().ylen <= p.WIDTH + 1e-6
+    # ...and its rear side is cut back STEP_DEPTH from the flange top down to
+    # the LED tops, where the beam's pad sits on the console.
+    pad_zone = box(p.CARRIER_LENGTH + 2, p.STEP_DEPTH, -p.STEP_BOTTOM,
+                   (0, p.WIDTH / 2 - p.STEP_DEPTH / 2, p.STEP_BOTTOM / 2))
+    assert parts["base"].intersect(pad_zone).Volume() < 1e-6
     # Keep everything below the panel inside the carrier's footprint.
     envelope = p.stadium(p.CARRIER_LENGTH, p.CARRIER_WIDTH, p.BASE_BOTTOM, -p.BASE_BOTTOM).val()
     lower = box(100, 100, -p.BASE_BOTTOM, (0, 0, p.BASE_BOTTOM / 2))

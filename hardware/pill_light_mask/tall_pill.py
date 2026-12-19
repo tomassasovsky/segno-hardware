@@ -61,15 +61,28 @@ POCKET_CLEAR = 0.1  # Per side, flange to pocket wall.
 POCKET_WALL = 4.0  # At the ends, along the length.
 RIB_R = 0.5
 RIB_IN = 0.5  # How far each rib stands into the pocket.
-RIB_Y = 5.0  # Rib height off the centreline, on the pocket's corner arcs.
+RIB_Y = (-5.0, 2.5)  # Front and rear rib offsets off the centreline, on the end arcs.
 POCKET_LENGTH = LENGTH + 2 * POCKET_CLEAR
 POCKET_WIDTH = WIDTH + 2 * POCKET_CLEAR
 CARRIER_LENGTH = POCKET_LENGTH + 2 * POCKET_WALL
 CARRIER_WIDTH = WIDTH
+# The support beam's top pad runs just behind the front-row pills, from about
+# 1 to 2.6 mm under the flange (BEAM_BARE_GAP, BEAM_T). On the console it
+# reaches 2 to 3 mm further forward than drawn and hit even a carrier no wider
+# than the flange (owner, 2026-12-19). So the carrier's rear side (+Y, toward
+# the beam) is cut back STEP_DEPTH from the flange top down to the LED tops:
+# the pad slides into that step. The rear wall below it still locates the strip.
+# The step takes the pocket's rear corners with it, so the rear ribs sit
+# further round the end arcs, where the end blocks stay full height.
+STEP_DEPTH = 3.5
+STEP_Y = WIDTH / 2 - STEP_DEPTH
+STEP_BOTTOM = LED_TOP
 WIRE_WIDTH = 8.0
 WIRE_TOP = BASE_BOTTOM + 3.5  # Below the LED emitting plane.
 WIRE_FLOOR = BASE_BOTTOM + 0.6
 WIRE_START = enclosure.LED_CH_L / 2 + 0.5  # Outside even the long-cut strip.
+FLOOR_EXIT_W = 7.0  # A lead bundle 7 mm wide passes down through the floor.
+FLOOR_EXIT_END = 32.0  # Inside the cavity's rounded end at that width.
 
 
 def stadium(length, width, bottom, height):
@@ -90,21 +103,45 @@ def wire_relief(bottom, top):
     return cuts
 
 
+def step():
+    """The cut on the carrier's rear side that the beam's top pad slides into."""
+    return cq.Workplane("XY").box(
+        CARRIER_LENGTH + 2, WIDTH / 2 + 1 - STEP_Y, 0.1 - STEP_BOTTOM,
+        centered=(True, False, False),
+    ).translate((0, STEP_Y, STEP_BOTTOM))
+
+
+def floor_exits():
+    """The leads leave down through the floor past each end of the strip.
+
+    With the step on the rear side, an opening through an end wall would cut
+    the rear corner of the pocket off the rest of the carrier.
+    """
+    cuts = cq.Workplane("XY")
+    length = FLOOR_EXIT_END - WIRE_START
+    for sx in (-1, 1):
+        cuts = cuts.add(cq.Workplane("XY").box(
+            length, FLOOR_EXIT_W, BED_TOP - BASE_BOTTOM + 0.2,
+            centered=(True, True, False),
+        ).translate((sx * (WIRE_START + length / 2), 0, BASE_BOTTOM - 0.1)))
+    return cuts
+
+
 def ribs():
     """The crush ribs: the only carrier material inside the flange outline.
 
-    One on each corner arc of the pocket, standing RIB_IN in along its radius,
-    clear of the wire exits at the ends.
+    Two on each end arc of the pocket, standing RIB_IN in along its radius:
+    one at the front corner, one clear of the rear step.
     """
     radius = POCKET_WIDTH / 2
     centre_x = POCKET_LENGTH / 2 - radius
-    reach = math.sqrt(radius ** 2 - RIB_Y ** 2)
     scale = (radius + RIB_R - RIB_IN) / radius
     cuts = cq.Workplane("XY")
     for sx in (-1, 1):
-        for sy in (-1, 1):
+        for rib_y in RIB_Y:
+            reach = math.sqrt(radius ** 2 - rib_y ** 2)
             x = sx * (centre_x + reach * scale)
-            y = sy * RIB_Y * scale
+            y = rib_y * scale
             cuts = cuts.add(cq.Workplane("XY").workplane(offset=-FLANGE_T)
                             .center(x, y).circle(RIB_R).extrude(FLANGE_T))
     return cuts
@@ -113,13 +150,14 @@ def ribs():
 def build():
     # The tray and its full-depth glue bed are ONE part, with no gripping lips.
     # Its end walls rise to the flange top and hold the lens flange in a pocket
-    # open along both long sides. Wire slots stay open through those walls.
+    # open along both long sides. The rear side is stepped for the beam, and
+    # the leads leave down through the floor.
     base = stadium(CARRIER_LENGTH, CARRIER_WIDTH, BASE_BOTTOM, -BASE_BOTTOM)
     base = base.cut(stadium(
         LENGTH - 2 * CARRIER_WALL, WIDTH - 2 * CARRIER_WALL,
         BED_TOP, -FLANGE_T - BED_TOP + 0.1,
     )).cut(stadium(POCKET_LENGTH, POCKET_WIDTH, -FLANGE_T, FLANGE_T + 0.1))
-    base = base.union(ribs()).cut(wire_relief(WIRE_FLOOR, 0.1))
+    base = base.union(ribs()).cut(step()).cut(floor_exits())
 
     # The flange remains behind the metal; only the narrow nose enters its slot.
     cap = stadium(LENGTH, WIDTH, -FLANGE_T, FLANGE_T).union(
