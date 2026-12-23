@@ -108,9 +108,9 @@ Assembly and the lead route are in
 ### `strip_ring`
 
 `console_ring.py` (cadquery) generates the printed parts of the LED strip ring
-that sits under the faceplate around the encoder: the diffuser, the cup that
-carries the strip, the encoder retainer, spacer and centre cap, and a bench
-faceplate. Outputs are STEP and STL in `out_console/`;
+that sits under the faceplate around the encoder: the one-piece lens (the lens
+in the window, the roof glued under the faceplate and the wall that carries the
+strip), the encoder retainer, spacer and centre cap, and a bench faceplate. Outputs are STEP and STL in `out_console/`;
 `test_console_ring.py` checks the geometry.
 
 ### [`pill_light_mask`](pill_light_mask/README.md)

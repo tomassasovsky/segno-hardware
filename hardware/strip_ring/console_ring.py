@@ -5,11 +5,13 @@ printed top cover, sleeve and bottom. Inside the console the 2 mm aluminium
 faceplate is the cover and the case is the enclosure, so this variant keeps
 only what sits between the faceplate and the ring carrier:
 
-  diffuser   white; lens flush with the faceplate top in the Ø67 window, hidden
-             flange under the faceplate, inner neck and the encoder seat;
-  cup        white; its roof is glued to the faceplate underside, its wall
-             carries the strip, LEDs facing in, and the carrier presses into a ring
-             at its foot;
+  lens       white, one piece (owner, 2026-12-23): the lens flush with the
+             faceplate top in the Ø67 window, its inner neck and the encoder
+             seat; round it a roof glued to the faceplate underside; the wall
+             under the roof carries the strip, LEDs facing in; and the carrier
+             presses into a ring at the wall's foot. It was a lens and a cup,
+             the cup trapping the lens's flange against the faceplate; both
+             were white and the cup was glued anyway, so they are one part;
   retainer, spacer, centre cap
              the standalone encoder stack, the spacer sized for the fitted
              encoder, cap flush with the face.
@@ -58,7 +60,7 @@ CUP_R = GLUE_R + 1.6
 LED_FACE_R = NEUTRAL_R - FPC_T / 2 - LED_H
 
 FACEPLATE_T = 2.0
-UNDER = -FACEPLATE_T               # faceplate underside = the cup's glue plane
+UNDER = -FACEPLATE_T               # faceplate underside = the roof's glue plane
 LIGHT_LIFT = 7.0
 # The standalone's passive-board datum, carried over: PCB top 7.085 below its
 # face-7 plane. The board hangs from the encoder: the nut pulls the encoder's
@@ -94,8 +96,9 @@ FRONT_JOINT_H = 2.0                # tallest solder joint on the carrier's front
 # retainer covers.
 NECK_BOTTOM = SEAT_TOP - 2.0
 # The lens carries the knob (SEG-219): the encoder stack clamps to the seat, so a
-# press runs up the 0.8 mm neck and across the 0.8 mm face to the flange on the
-# cup's shelf. Both ends of the face met their walls at sharp corners, the peak of
+# press runs up the 0.8 mm neck and across the 0.8 mm face to the lens wall, and
+# now on into the roof (it ran to a flange on a shelf of the separate cup, which
+# the FE below held). Both ends of the face met their walls at sharp corners, the peak of
 # that bending. The neck now thickens toward the face and both corners are filled;
 # an axisymmetric linear FE (straight push on the seat, flange held by the shelf,
 # peak averaged over 0.4 mm) puts the peak at 58 % of the old lens's; the numbers
@@ -164,22 +167,13 @@ NOTCH_W = 2.4                      # tangential: the leads pass one above the ot
 NOTCH_R_IN, NOTCH_R_OUT = 38.3, 41.5  # radially through the whole wall
 NOTCH_TOP = TOP_LEAD_Z + LEAD_D / 2.0 + 0.4  # 2.6 below the roof's underside
 
-# The lens's flange sits on a shelf under the cup's roof. The cup prints
-# roof-down, so a flat shelf stuck 1.25 mm in over the flange's pocket with
-# nothing under it, and it printed stringy and curled (owner, 2026-12-18,
-# SEG-223). The shelf's face is now a 45-degree cone that starts at the roof's
-# opening on the bed, so every layer sits on the one below, and the flange's
-# lower outer corner is bevelled to match, SHELF_GAP off it. The cone holds the
-# lens up against the faceplate and centres it in the window.
-ROOF_R_IN = 35.65                  # the roof's opening, round the lens flange
-SHELF_R_IN, SHELF_R_OUT = 34.4, 36.2
-SHELF_BOTTOM = UNDER - 2.0
-SHELF_GAP = 0.2                    # between the flange's bevel and the cone
-
-
-def shelf_cone_r(z):
-    """The shelf's cone: the roof's opening at the faceplate, 1 mm in per mm down."""
-    return ROOF_R_IN + (z - UNDER)
+# One piece (owner, 2026-12-23). The lens and the roof are one part, so the
+# lens needs no flange and the roof no shelf to hold it: the roof runs in to the
+# lens's outer face and the knob's push goes from the face into the roof, which
+# is glued to the faceplate. Printed face down, the roof's glue face is a flat
+# ring ROOF_SUPPORT_H above the bed, from the lens out to the wall: it prints on
+# supports, as the seat already does.
+ROOF_SUPPORT_H = FACEPLATE_T
 
 
 # Hard limits this variant exists to meet (Fusion clone, 2026-09-30, ENC_V 215.0):
@@ -192,23 +186,25 @@ def annulus(ro, ri, z0, z1):
             .extrude(z1 - z0).val())
 
 
-def diffuser():
-    lens = annulus(LENS_R, LENS_BORE_R, UNDER - 1.2, 0.0)
-    lens = lens.fuse(annulus(35.4, LENS_BORE_R, UNDER - 1.2, UNDER))
-    lens = lens.cut(annulus(CHAMBER_R_OUT, CHAMBER_R_IN, UNDER - 1.21, -LENS_FACE_T))
-    z0 = UNDER - 1.3
-    bevel = (cq.Workplane("XZ")
-             .polyline([(shelf_cone_r(z0) - SHELF_GAP, z0), (36.0, z0), (36.0, UNDER),
-                        (shelf_cone_r(UNDER) - SHELF_GAP, UNDER)])
-             .close().revolve().val())
-    lens = lens.cut(bevel)
+def lens():
+    """The one-piece lens: the lens in the window, the neck and the seat, the roof
+    glued to the faceplate underside, the wall that carries the strip down to
+    just above the carrier, the ring the carrier presses into, and the seam
+    notch that lets the strip's leads out."""
+    body = annulus(LENS_R, LENS_BORE_R, ROOF_UNDER, 0.0)
+    roof = annulus(CUP_R, LENS_R - 0.2, ROOF_UNDER, UNDER)
+    wall = annulus(CUP_R, GLUE_R, STRIP_BOTTOM, UNDER)
+    body = body.fuse(roof, wall, carrier_ring())
+    body = body.cut(annulus(CHAMBER_R_OUT, CHAMBER_R_IN, ROOF_UNDER - 0.01, -LENS_FACE_T))
     entrance = (cq.Workplane("XZ")
-                .polyline([(CHAMBER_R_OUT, UNDER - 1.21), (33.41, UNDER - 1.21), (CHAMBER_R_OUT, UNDER - 0.40)])
+                .polyline([(CHAMBER_R_OUT, ROOF_UNDER - 0.01), (LENS_R - 0.39, ROOF_UNDER - 0.01),
+                           (CHAMBER_R_OUT, UNDER - 0.40)])
                 .close().revolve().val())
-    lens = lens.cut(entrance)
+    body = body.cut(entrance)
     neck = annulus(CHAMBER_R_IN, LENS_BORE_R, NECK_BOTTOM, UNDER)
     floor = annulus(SEAT_R, SEAT_HOLE_R, SEAT_TOP - 2.0, SEAT_TOP)
-    return lens.fuse(neck, floor, *lens_reinforcement()).clean()
+    body = body.fuse(neck, floor, *lens_reinforcement())
+    return body.cut(seam_notch()).clean()
 
 
 def lens_reinforcement():
@@ -261,29 +257,13 @@ def carrier_ring():
 
 
 def seam_notch():
-    """The slot the strip's leads leave the cup through: NOTCH_W wide, from below
+    """The slot the strip's leads leave the wall through: NOTCH_W wide, from below
     the press-fit ring up to NOTCH_TOP, across the wall and the ring at NOTCH_THETA."""
     z0 = RING_BOTTOM - 0.5
     return (cq.Workplane("XY")
             .box(NOTCH_R_OUT - NOTCH_R_IN, NOTCH_W, NOTCH_TOP - z0, centered=(False, True, False))
             .translate((NOTCH_R_IN, 0, z0)).val()
             .rotate((0, 0, 0), (0, 0, 1), NOTCH_THETA))
-
-
-def cup():
-    """Roof glued to the faceplate underside; the diffuser's bevelled flange
-    rests on the inner shelf's cone; the wall carries the strip down to just above the carrier;
-    the carrier presses into the ring at the wall's foot; the seam notch lets
-    the strip's leads out."""
-    roof = annulus(CUP_R, ROOF_R_IN, ROOF_UNDER, UNDER)
-    z1 = UNDER - (ROOF_R_IN - SHELF_R_IN)  # where the cone reaches the shelf's bore
-    shelf = (cq.Workplane("XZ")
-             .polyline([(ROOF_R_IN, UNDER), (SHELF_R_OUT, UNDER), (SHELF_R_OUT, SHELF_BOTTOM),
-                        (SHELF_R_IN, SHELF_BOTTOM), (SHELF_R_IN, z1)])
-             .close().revolve().val())
-    wall = annulus(CUP_R, GLUE_R, STRIP_BOTTOM, UNDER)
-    body = roof.fuse(shelf, wall, carrier_ring())
-    return body.cut(seam_notch()).clean()
 
 
 def encoder_retainer():
@@ -343,7 +323,7 @@ def bench_faceplate():
     """BENCH STAND-IN for the faceplate (print BLACK, #1090): a 2 mm plate with
     the real Ø67 window on four legs, so the console ring can be lit and judged
     at its real optics (34 LEDs, 3 mm chamber) before the ring choice is made.
-    Printed plate-down, the bed face is the visible face. The cup's roof glues
+    Printed plate-down, the bed face is the visible face. The lens's roof glues
     (or tapes) to the plate's underside exactly as it will to the metal; the
     sides are open between the legs, so the carrier's cable leaves freely."""
     h = FACEPLATE_T
@@ -365,13 +345,13 @@ def bench_faceplate():
 def print_pose(name, shape):
     """Bed orientation, as the standalone ring prints them: the visible or glue
     face down for the diffuser, cup and cap, everything else as modelled."""
-    if name in ("diffuser", "cup", "centre_cap"):
+    if name in ("lens", "centre_cap"):
         shape = shape.rotate((0, 0, 0), (1, 0, 0), 180)
     return shape.translate((0, 0, -shape.BoundingBox().zmin))
 
 
 def parts():
-    return {"diffuser": diffuser(), "cup": cup(), "encoder_retainer": encoder_retainer(),
+    return {"lens": lens(), "encoder_retainer": encoder_retainer(),
             "centre_cap": centre_cap(), "encoder_spacer": spacer()}
 
 
@@ -380,10 +360,8 @@ def check():
     assert CUP_R + 0.5 <= SCREEN7_CLEAR_R - 2.0, (
         f"cup r {CUP_R:.2f} leaves under 2 mm to the 7in module at r {SCREEN7_CLEAR_R}")
     assert LENS_R < WINDOW_R, "lens does not pass the coated window"
-    assert 35.4 > WINDOW_R + 1.0, "diffuser flange does not reach under the faceplate"
-    assert LED_FACE_R > SHELF_R_OUT, "LED faces foul the cup's diffuser shelf"
-    assert shelf_cone_r(UNDER) - SHELF_GAP >= 35.4, "the flange's bevel cuts its top face"
-    assert shelf_cone_r(UNDER - 1.2) - SHELF_GAP > WINDOW_R + 0.3, "the bevel leaves the flange too narrow"
+    assert CUP_R - WINDOW_R >= 5.0, "the roof's glue ring is under 5 mm wide"
+    assert LED_FACE_R > LENS_R + 1.0, "LED faces foul the lens"
     assert STRIP_TOP <= UNDER - 2.0, "strip top reaches the shelf/roof"
     assert STRIP_BOTTOM > CARRIER_TOP, "strip edge reaches below the carrier PCB top"
     assert CUP_R < TOWER_CLEAR_R, "cup wall reaches the 7in tower's clearance"
@@ -425,7 +403,7 @@ def export():
         cq.exporters.export(shape, str(OUT / f"console_ring_{name}.step"))
         cq.exporters.export(print_pose(name, shape), str(OUT / f"console_ring_{name}.stl"),
                             tolerance=0.03, angularTolerance=0.1)
-        asm.add(shape, name=name, color=cq.Color("ivory" if name in ("diffuser", "cup") else "black"))
+        asm.add(shape, name=name, color=cq.Color("ivory" if name == "lens" else "black"))
     bench = bench_faceplate()
     cq.exporters.export(bench, str(OUT / "console_ring_bench_faceplate.step"))
     cq.exporters.export(print_pose("bench", bench.rotate((0, 0, 0), (1, 0, 0), 180)),

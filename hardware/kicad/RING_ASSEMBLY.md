@@ -40,14 +40,14 @@ support pins. Keep these allowances when updating footprints.
 
 - Solder the selected 35-LED strip's **DIN to J3 pad 1** (RING_DATA, a
   through-hole at r 31.6) from the carrier's **underside**, so the joint stays
-  reachable after the carrier clicks into the cup (owner, 2026-12-01). Leave
+  reachable after the carrier presses into the lens (owner, 2026-12-01). Leave
   J3 pads 2/3/4, J2 and J4 unconnected. Feed strip +5 V/GND directly from the
   near-ring AUX split described below; this preserves full-white voltage
   margin. All three strip leads leave the strip's ends into the seam gap and
-  pass out through the slot in the cup's wall at the seam (`NOTCH_*` in
-  `strip_ring/console_ring.py`). DIN then runs down the outside of the cup and
+  pass out through the slot in the lens's wall at the seam (`NOTCH_*` in
+  `strip_ring/console_ring.py`). DIN then runs down the outside of the lens's wall and
   turns in under the board's edge, along the rim, clear of the underside parts
-  and inside the cup's snap catches, to J3. Do not take strip power from J3:
+  and inside the press-fit ring, to J3. Do not take strip power from J3:
   through J1's contacts and the carrier's 0.65 mm module track the strip would
   get about 4.18 V and the buffer about 4.45 V at the worst-case corner
   ([wiring](../segno_wiring.md#console-board--ring-board-and-the-full-white-power-harness)).
@@ -74,7 +74,7 @@ support pins. Keep these allowances when updating footprints.
   incoming trunk (owner, 2026-12-02). Each takes the trunk wire, the J1 lead,
   the strip lead and one capacitor leg; no solder or heat shrink at the split.
   Use 22 AWG XH pigtails; do not crimp the thicker trunk into XH. Keep DIN at most
-  100 mm and beside the strip's ground lead out of the cup. Add strain relief. See the exact
+  100 mm and beside the strip's ground lead out of the lens. Add strain relief. See the exact
   [wiring and voltage bounds](../segno_wiring.md#console-board--ring-board-and-the-full-white-power-harness).
 - Fit a separate **Panasonic EEUFR1A102, 1000 µF / 10 V** radial capacitor
   at the split: positive lead in the +5 V WAGO and striped negative lead in

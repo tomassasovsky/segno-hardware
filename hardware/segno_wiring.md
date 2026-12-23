@@ -390,7 +390,7 @@ white output. The PCB's high-current copper remains unchanged.
 | Ring J1 pins 1 / 2 | That split through its own pair, at most 100 mm one-way, **22 AWG** with genuine XH contacts |
 | Ring J1 pin 3 | Console J6 pin 3: console TX to ring RX |
 | Ring J1 pin 4 | Console J6 pin 4: ring TX to console RX |
-| Strip DIN | Ring J3 pad 1 (RING_DATA), soldered on the carrier's underside, at most 100 mm. With the strip's power pair it leaves the cup through the slot at the strip seam, then runs down the outside of the cup and under the board's edge, along the rim inside the snap catches and clear of the underside parts (SEG-118) |
+| Strip DIN | Ring J3 pad 1 (RING_DATA), soldered on the carrier's underside, at most 100 mm. With the strip's power pair it leaves the lens's wall through the slot at the strip seam, then runs down the outside of the wall and under the board's edge, along the rim inside the press-fit ring and clear of the underside parts (SEG-118) |
 
 Leave console J6 cavities **1/2 empty**. Only DIN uses the carrier in this
 selected assembly: leave J3 pads 2/3/4, J2 and J4 unconnected. Do not add a
@@ -418,7 +418,7 @@ specification. These are explicit design bounds, not measured assembled
 voltages. See the [final voltage review](https://github.com/tomassasovsky/segno/blob/master/docs/reviews/production-final-1072/ring-voltage-margin.md).
 The review assumed a 50 mm strip pair; each further 50 mm of 22 AWG (61.2 mΩ/m
 at 60 °C, 2.44 A) costs about 15 mV, and the strip stays above 4.5 V up to
-about 0.5 m. The strip leads leave the cup through its slot and drop to the
+about 0.5 m. The strip leads leave the lens's wall through its slot and drop to the
 floor, which alone takes about 50 mm, so the WAGO split allows 150 mm: the
 strip gets at least **4.602 V**. The Fusion console's leads are 113 / 126 mm
 (4.611 V). The J1 pair carries only the controller's 200 mA allowance, so
