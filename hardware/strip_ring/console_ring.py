@@ -266,10 +266,20 @@ def seam_notch():
             .rotate((0, 0, 0), (0, 0, 1), NOTCH_THETA))
 
 
+# The retainer sits inside the cap's rim, so the cap rests on the lens's seat
+# (owner, 2026-12-23). Resting on the retainer, the assembled disc stood 1 to
+# 1.5 mm proud of the face; with the cap straight on the seat it was flush, so
+# the assembled seat stands about SEAT_RISE above its drawn height (support
+# remains, or the encoder pushing the centre up). The retainer's bosses are
+# SEAT_RISE shorter for the same reason: both parts rest on that seat.
+SEAT_RISE = 1.0
+RETAINER_R = 23.9                  # 0.3 mm inside the cap rim's 24.2
+
+
 def encoder_retainer():
-    plate = annulus(25.6, 4.25, SEAT_TOP, RETAINER_TOP)
+    plate = annulus(RETAINER_R, 4.25, SEAT_TOP, RETAINER_TOP)
     for x, y in CAP_SCREWS:
-        plate = plate.fuse(cq.Solid.makeCylinder(5, CAP_SEAT_Z + 7.0, cq.Vector(x, y, -7.0)))
+        plate = plate.fuse(cq.Solid.makeCylinder(5, CAP_SEAT_Z - SEAT_RISE + 7.0, cq.Vector(x, y, -7.0)))
         plate = plate.cut(cq.Solid.makeCylinder(1.25, CAP_SEAT_Z + 8.02, cq.Vector(x, y, -8.01)))
     return plate.clean()
 
@@ -293,8 +303,13 @@ def centre_cap():
 
 
 def spacer():
-    """Fills the gap from the encoder's shoulder to the seat's top."""
-    return annulus(8, 5, ENC_SHOULDER_Z, SEAT_TOP)
+    """Fills the gap from the encoder's shoulder to the seat's top. Its hole is a
+    close fit on the M7 thread (Ø7.3: printed holes come out about 0.2 small),
+    so it stays centred (owner, 2026-12-23: the Ø10 hole was loose)."""
+    return annulus(8, SPACER_HOLE_D / 2.0, ENC_SHOULDER_Z, SEAT_TOP)
+
+
+SPACER_HOLE_D = 7.3
 
 
 def led_strip():
@@ -379,6 +394,7 @@ def check():
         "the encoder's thread does not pass the nut")
     assert CARRIER_TOP + ENC_SHAFT_TIP - KNOB_BOTTOM < KNOB_BORE, "shaft bottoms in the knob"
     assert KNOB_BOTTOM >= ENC_PUSH_MAX, "a full press bottoms the knob on the face"
+    assert RETAINER_R + 5.0 > 18.0 + 5.0 and RETAINER_R < 24.2 - 0.25, "the retainer does not fit inside the cap's rim"
     for i in range(RIB_COUNT):
         a = (RIB_ANGLE0 + i * 360.0 / RIB_COUNT) % 360.0
         assert min(a, 360 - a) > 10, "a crush rib sits in the lead slot"

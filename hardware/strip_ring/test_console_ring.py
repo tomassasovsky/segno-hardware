@@ -136,6 +136,17 @@ class ConsoleRingTest(unittest.TestCase):
         self.assertGreater(ring.carrier_ring().transformGeometry(to_tower).distance(tower),
                            ring.TOWER_AIR)
 
+    def test_cap_passes_the_retainer_to_the_seat(self):
+        """The cap's rim clears the retainer all round, so the cap rests on the
+        lens's seat; lowered onto it, the cap touches the retainer nowhere
+        (owner, 2026-12-23). Control: the old Ø51.2 retainer stops the rim."""
+        cap = ring.centre_cap().translate((0, 0, ring.SEAT_TOP + 7.0))   # rim on the seat
+        ret = ring.encoder_retainer()
+        self.assertLess(cap.intersect(ret).Volume(), 1e-6)
+        old = ring.annulus(25.6, 4.25, ring.SEAT_TOP, ring.RETAINER_TOP)
+        self.assertGreater(cap.intersect(old).Volume(), 1.0)
+        self.assertLessEqual(ret.BoundingBox().xlen, 2 * ring.RETAINER_R + 1e-6)
+
     def test_spacer_matches_the_measured_encoder(self):
         """The board hangs from the ACZ11's shoulder: the spacer runs from the
         shoulder, 6.39 above the board as measured, to the seat's top, and the
