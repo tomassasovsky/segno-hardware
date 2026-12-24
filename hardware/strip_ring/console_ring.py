@@ -5,13 +5,17 @@ printed top cover, sleeve and bottom. Inside the console the 2 mm aluminium
 faceplate is the cover and the case is the enclosure, so this variant keeps
 only what sits between the faceplate and the ring carrier:
 
-  diffuser   white; lens flush with the faceplate top in the Ø67 window, hidden
-             flange under the faceplate, inner neck and the encoder seat;
-  cup        white; its roof is glued to the faceplate underside, its wall
-             carries the strip, LEDs facing in, and three arms snap the carrier;
+  lens       white, one piece (owner, 2026-12-23): the lens 0.5 mm proud of
+             the faceplate top in the Ø67 window, its inner neck and the encoder
+             seat; round it a roof glued to the faceplate underside; the wall
+             under the roof carries the strip, LEDs facing in; and the carrier
+             presses into a ring at the wall's foot. It was a lens and a cup,
+             the cup trapping the lens's flange against the faceplate; both
+             were white and the cup was glued anyway, so they are one part;
   retainer, spacer, centre cap
              the standalone encoder stack, the spacer sized for the fitted
-             encoder, cap flush with the face.
+             encoder, disc flush with the
+             faceplate top, 0.5 mm below the lens face.
 
 Why 34 LEDs: owner's call, 2026-09-30 (#1090). 34 was first forced by the 7in
 module (42.9 from the axis at ENC_V 229.16). Since the ring moved to ENC_V 215.0
@@ -57,7 +61,7 @@ CUP_R = GLUE_R + 1.6
 LED_FACE_R = NEUTRAL_R - FPC_T / 2 - LED_H
 
 FACEPLATE_T = 2.0
-UNDER = -FACEPLATE_T               # faceplate underside = the cup's glue plane
+UNDER = -FACEPLATE_T               # faceplate underside = the roof's glue plane
 LIGHT_LIFT = 7.0
 # The standalone's passive-board datum, carried over: PCB top 7.085 below its
 # face-7 plane. The board hangs from the encoder: the nut pulls the encoder's
@@ -86,10 +90,16 @@ ENC_BODY_HALF_W, ENC_BODY_REACH = 5.85, 7.25  # 11.7 wide; 7.25 of 13.75 on the 
 ENC_BODY_TOL = 0.3                 # drawing's general tolerance through 10 mm
 FRONT_JOINT_H = 2.0                # tallest solder joint on the carrier's front, measured;
                                    # U2, C1, C4 and J1 joints sit under the neck at r ~26
-NECK_BOTTOM = -13.2                # the diffuser neck's lower end
+# The neck ends at the seat floor's underside. Reaching on to -13.2 it left 2.9 mm
+# over those joints, and the printed lens sat on the carrier's pin ends (owner,
+# 2026-12-18); ending here leaves 6 mm at any rotation of the board. The light
+# that now passes under the neck reaches only the seat floor, which the black
+# retainer covers.
+NECK_BOTTOM = SEAT_TOP - 2.0
 # The lens carries the knob (SEG-219): the encoder stack clamps to the seat, so a
-# press runs up the 0.8 mm neck and across the 0.8 mm face to the flange on the
-# cup's shelf. Both ends of the face met their walls at sharp corners, the peak of
+# press runs up the 0.8 mm neck and across the 0.8 mm face to the lens wall, and
+# now on into the roof (it ran to a flange on a shelf of the separate cup, which
+# the FE below held). Both ends of the face met their walls at sharp corners, the peak of
 # that bending. The neck now thickens toward the face and both corners are filled;
 # an axisymmetric linear FE (straight push on the seat, flange held by the shelf,
 # peak averaged over 0.4 mm) puts the peak at 58 % of the old lens's; the numbers
@@ -97,6 +107,11 @@ NECK_BOTTOM = -13.2                # the diffuser neck's lower end
 # All of it is inside the light chamber: the face keeps its thickness between the
 # fills, and every face that meets the lid, cup, retainer or carrier is unchanged.
 LENS_FACE_T = 0.8
+# The owner's first one-piece lens (2026-12-24) sat below the faceplate's top
+# in the window; the face now stands LENS_PROUD above it, and the light
+# chamber rises with it so the face keeps its thickness.
+LENS_PROUD = 0.5
+LENS_FACE_Z = LENS_PROUD - LENS_FACE_T   # the face's underside, the chamber's top
 CHAMBER_R_IN, CHAMBER_R_OUT = 26.65, 32.6  # the neck's outer face, the lens wall's inner
 NECK_EXTRA = 0.4                   # added to the neck's 0.8 mm at the flange's underside
 NECK_TAPER_Z = SEAT_TOP - 2.0      # the thickening starts here, at the seat floor's underside
@@ -105,52 +120,44 @@ KNOB_BORE = 12.0                   # purchased knob's blind bore (model assumpti
 KNOB_BOTTOM = 1.0                  # knob pushed on to this far above the face, so the
                                    # switch's full travel never bottoms it on the face
 
-# Carrier snap hold (#1090). The v3 carrier has no screw holes: RING_ASSEMBLY.md
-# says it snap-mounts. Three arms hang from the cup's roof, outside the strip
-# wall, and click a lead-in catch under the board edge. They only stop the board
-# dropping, swinging or turning: the encoder nut still sets its height, so the
-# catch sits CLIP_PLAY below the board and the arms clear its edge radially.
+# Carrier press fit (#1090, SEG-223). The v3 carrier has no screw holes. Its
+# board presses into a ring at the wall's foot and friction holds it there;
+# nothing flexes. The wall's foot is the stop above the board. The earlier
+# design's three snap arms bent too easily and did not hold the board (owner,
+# 2026-12-18), and the owner asked for a plain snug fit.
 #
-# The cup prints roof-down, so the arms stand up with their layers across the
-# way they bend, the weakest direction in an FDM part. The first print's 1.0 x
-# 6 mm arms snapped along a layer line coming off the bed. These arms are 8 mm
-# wide and taper from 1.8 mm at the root to 1.0 mm at the catch, about four times
-# the bending strength at the root, and a chamfer removes the root's sharp inside
-# corner. The catch reaches 0.6 mm under the board, not 1.0, so a full flex
-# strains the root about 0.5 %, less than the old arm's 0.7 %.
+# A printed bore's size varies by a tenth or two, so the board does not bear on
+# the whole bore: the bore clears the board by RING_CLEAR, and twelve small
+# vertical crush ribs stand RING_SQUEEZE into the board's edge. Each rib's tip
+# shaves or flattens as the board goes in, so the fit stays tight over the
+# print's tolerance. A 45-degree chamfer at the ring's mouth starts the board
+# straight. The strip seam's lead slot runs down through the ring. A test print
+# of the ring alone at 0.05, 0.10, 0.15 and 0.20 mm held the board best at 0.10.
 PCB_R, PCB_T = 40.0, 1.6           # v3 carrier: Ø80 Edge.Cuts circle, 1.6 mm FR4
 PCB_BOTTOM = CARRIER_TOP - PCB_T
-CLIP_ANGLES = (30.0, 150.0, 270.0)  # deg from +x; the strip seam and its wires are at 0
-CLIP_W = 8.0                       # tangential arm width
-CLIP_GAP = 0.12                    # arm inner face off the cup wall's outer face
-CLIP_T_ROOT, CLIP_T_TIP = 1.8, 1.0  # radial arm thickness, tapering root to catch
-CLIP_ROOT_CHAMFER = 0.4            # 45-degree fill in the root's inside corner
-CLIP_PLAY = 0.3                    # catch below the board's underside
-CLIP_CATCH_R = 39.4                # catch reaches in to here: 0.6 mm under the board edge
-CLIP_CATCH_H = 1.2                 # catch height; its underside is the lead-in
-CLIP_STRAIN_MAX = 0.006            # root strain at full flex, kept low for PLA layers
 CARRIER_PARTS_R = 37.4             # outermost underside part (D1), measured in Fusion
+# The carrier's THT parts (U2, J1, C1-C5, R1-R5, D1) sit on its underside, so
+# their soldered pin ends stand up from its top face, under the lens and the
+# strip. Their pads span these radii (segno_pedal_ring.kicad_pcb, pad plus
+# solder fillet).
+CARRIER_TAILS_R = (12.0, 37.3)
 TOWER_CLEAR_R = 41.5               # segno_enclosure.S7T_RING_CLEAR_R (tower gate)
-# Arm relief. CLIP_GAP alone is far below the 0.3-0.5 mm an FDM print keeps open,
-# so along the wall's 13 mm the arm would print fused to it. A pocket in the
-# wall's outer face behind each arm opens the gap to CLIP_RELIEF_GAP from the
-# roof down. The strip is glued to the wall's inner face, which the pocket does
-# not reach.
-CLIP_RELIEF_GAP = 0.6              # air between arm and wall behind each arm
-CLIP_RELIEF_SIDE = 0.5             # pocket wider than the arm on each side
-CLIP_R_IN = CUP_R + CLIP_GAP       # arm's inner face
-CLIP_ROOT_Z = UNDER - 1.2          # arm's root: the roof's underside
-CLIP_Z_TOP = PCB_BOTTOM - CLIP_PLAY  # catch's bearing face
-CLIP_Z_BOT = CLIP_Z_TOP - CLIP_CATCH_H  # catch's lowest point
-CLIP_RELIEF_R = CLIP_R_IN - CLIP_RELIEF_GAP  # pocket floor radius
-WALL_MIN = 1.0                     # wall left behind the pocket
-# Fully flexed (catch pushed out past the board edge), an arm must still clear the
-# printed 7in tower: test_console_ring.py measures it against the tower's STEP.
-TOWER_FLEX_AIR = 1.0
+TOWER_AIR = 0.3                    # the ring's least air to the printed 7in tower
+RING_CLEAR = 0.15                  # the bore's radial clearance round the board
+RING_SQUEEZE = 0.10                # each rib's tip inside the board's edge: the
+                                   # owner's pick from a 0.05-0.20 test print (2026-12-18)
+RING_R_IN = PCB_R + RING_CLEAR
+RING_R_OUT = 41.3
+RING_BOTTOM = PCB_BOTTOM - 0.8     # below the board: the mouth and the ribs' lead-in
+RING_TOP = STRIP_BOTTOM + 2.0      # the band fused to the wall's outer face above the foot
+RING_MOUTH = 0.4                   # 45-degree chamfer at the bore's mouth
+RIB_COUNT = 12
+RIB_W = 1.0                        # tangential width at the bore
+RIB_ANGLE0 = 15.0                  # deg; keeps every rib off the strip seam at 0
 
 # Seam notch for the strip's leads (SEG-118). The owner solders the strip's DIN to
 # the carrier's J3 pad 1 on its underside, so the joint stays reachable after the
-# carrier clicks into the cup; +5V and GND go to the near-ring AUX split. All three
+# carrier presses into the cup; +5V and GND go to the near-ring AUX split. All three
 # leads leave the strip's ends into the seam gap and pass out through a slot in the
 # wall; DIN then runs down the outside of the cup and turns in under the board's
 # edge. The slot is a straight cut of
@@ -166,6 +173,15 @@ NOTCH_W = 2.4                      # tangential: the leads pass one above the ot
 NOTCH_R_IN, NOTCH_R_OUT = 38.3, 41.5  # radially through the whole wall
 NOTCH_TOP = TOP_LEAD_Z + LEAD_D / 2.0 + 0.4  # 2.6 below the roof's underside
 
+# One piece (owner, 2026-12-23). The lens and the roof are one part, so the
+# lens needs no flange and the roof no shelf to hold it: the roof runs in to the
+# lens's outer face and the knob's push goes from the face into the roof, which
+# is glued to the faceplate. Printed face down, the roof's glue face is a flat
+# ring ROOF_SUPPORT_H above the bed, from the lens out to the wall: it prints on
+# supports, as the seat already does.
+ROOF_SUPPORT_H = FACEPLATE_T
+
+
 # Hard limits this variant exists to meet (Fusion clone, 2026-09-30, ENC_V 215.0):
 SCREEN7_CLEAR_R = 57.0             # 7in module's nearest point to the axis
 WINDOW_R = 33.7                    # coated Ø67 window in the faceplate
@@ -176,23 +192,31 @@ def annulus(ro, ri, z0, z1):
             .extrude(z1 - z0).val())
 
 
-def diffuser():
-    lens = annulus(LENS_R, LENS_BORE_R, UNDER - 1.2, 0.0)
-    lens = lens.fuse(annulus(35.4, LENS_BORE_R, UNDER - 1.2, UNDER))
-    lens = lens.cut(annulus(CHAMBER_R_OUT, CHAMBER_R_IN, UNDER - 1.21, -LENS_FACE_T))
+def lens():
+    """The one-piece lens: the lens in the window, the neck and the seat, the roof
+    glued to the faceplate underside, the wall that carries the strip down to
+    just above the carrier, the ring the carrier presses into, and the seam
+    notch that lets the strip's leads out."""
+    body = annulus(LENS_R, LENS_BORE_R, ROOF_UNDER, LENS_PROUD)
+    roof = annulus(CUP_R, LENS_R - 0.2, ROOF_UNDER, UNDER)
+    wall = annulus(CUP_R, GLUE_R, STRIP_BOTTOM, UNDER)
+    body = body.fuse(roof, wall, carrier_ring())
+    body = body.cut(annulus(CHAMBER_R_OUT, CHAMBER_R_IN, ROOF_UNDER - 0.01, LENS_FACE_Z))
     entrance = (cq.Workplane("XZ")
-                .polyline([(CHAMBER_R_OUT, UNDER - 1.21), (33.41, UNDER - 1.21), (CHAMBER_R_OUT, UNDER - 0.40)])
+                .polyline([(CHAMBER_R_OUT, ROOF_UNDER - 0.01), (LENS_R - 0.39, ROOF_UNDER - 0.01),
+                           (CHAMBER_R_OUT, UNDER - 0.40)])
                 .close().revolve().val())
-    lens = lens.cut(entrance)
+    body = body.cut(entrance)
     neck = annulus(CHAMBER_R_IN, LENS_BORE_R, NECK_BOTTOM, UNDER)
     floor = annulus(SEAT_R, SEAT_HOLE_R, SEAT_TOP - 2.0, SEAT_TOP)
-    return lens.fuse(neck, floor, *lens_reinforcement()).clean()
+    body = body.fuse(neck, floor, *lens_reinforcement())
+    return body.cut(seam_notch()).clean()
 
 
 def lens_reinforcement():
     """The neck's taper with the corner fill above it, and the fill in the lens
     wall's corner; each overlaps the part it joins by 0.2."""
-    face, c = -LENS_FACE_T, LENS_CORNER
+    face, c = LENS_FACE_Z, LENS_CORNER
     r_in, r_out = CHAMBER_R_IN + NECK_EXTRA, CHAMBER_R_OUT
     neck = [(CHAMBER_R_IN - 0.2, NECK_TAPER_Z), (CHAMBER_R_IN, NECK_TAPER_Z), (r_in, UNDER - 1.2),
             (r_in, face - c), (r_in + c, face), (r_in + c, face + 0.2), (CHAMBER_R_IN - 0.2, face + 0.2)]
@@ -209,81 +233,59 @@ def _sector(ro, ri, z0, z1, deg_c, width):
     return w.rotate((0, 0, 0), (0, 0, 1), deg_c - span / 2.0)
 
 
-def carrier_clip(deg_c):
-    """One snap arm: a bridge off the roof, the arm tapering down past the
-    carrier, and the catch under the board edge with its lead-in underneath."""
-    r_in = CLIP_R_IN
-    c = CLIP_ROOT_CHAMFER
-    profile = [(CUP_R - 0.4, UNDER), (r_in + CLIP_T_ROOT, UNDER),
-               (r_in + CLIP_T_ROOT, CLIP_ROOT_Z), (r_in + CLIP_T_TIP, CLIP_Z_TOP),
-               (r_in + CLIP_T_TIP, CLIP_Z_BOT), (r_in, CLIP_Z_BOT),
-               (CLIP_CATCH_R, CLIP_Z_TOP - 0.2), (CLIP_CATCH_R, CLIP_Z_TOP),
-               (r_in, CLIP_Z_TOP), (r_in, CLIP_ROOT_Z - c), (r_in - c, CLIP_ROOT_Z),
-               (CUP_R - 0.4, CLIP_ROOT_Z)]
-    span = degrees(CLIP_W / r_in)
-    return (cq.Workplane("XZ").polyline(profile).close()
-            .revolve(span, (0, 0, 0), (0, 1, 0)).val()
-            .rotate((0, 0, 0), (0, 0, 1), deg_c - span / 2.0))
-
-
-def clip_root_strain():
-    """Root strain when the board's edge pushes the catch fully out: a tapered
-    cantilever, root at the roof, loaded mid-catch, deflected by the overlap."""
-    length = CLIP_ROOT_Z - (CLIP_Z_TOP - CLIP_CATCH_H / 2.0)
-    n, flex = 2000, 0.0
-    for i in range(n):              # deflection per unit load, unit width and modulus
-        x = (i + 0.5) * length / n  # from the load point toward the root
-        t = CLIP_T_TIP + (CLIP_T_ROOT - CLIP_T_TIP) * x / length
-        flex += x * x / (t ** 3 / 12.0) * length / n
-    load = (PCB_R - CLIP_CATCH_R) / flex
-    return load * length * (CLIP_T_ROOT / 2.0) / (CLIP_T_ROOT ** 3 / 12.0)
-
-
-def clip_relief(deg_c):
-    """The pocket in the wall's outer face behind one arm, from the wall's foot
-    up to the roof's underside, where the arm's root joins the bridge."""
-    return _sector(CUP_R + 0.01, CLIP_RELIEF_R, STRIP_BOTTOM - 0.01, CLIP_ROOT_Z,
-                   deg_c, CLIP_W + 2 * CLIP_RELIEF_SIDE)
-
-
-def clip_flex_envelope(deg_c):
-    """Everything one arm sweeps while the board's edge pushes its catch out:
-    the arm from its relaxed radius out by the catch overlap."""
-    return _sector(CLIP_R_IN + CLIP_T_ROOT + (PCB_R - CLIP_CATCH_R), CLIP_R_IN, CLIP_Z_BOT,
-                   CLIP_ROOT_Z, deg_c, CLIP_W)
+def carrier_ring():
+    """The ring at the wall's foot the board presses into: a band fused to the
+    wall's outer face, a 45-degree top so it prints on the wall, the bore with a
+    chamfered mouth, and the crush ribs."""
+    c = RING_MOUTH
+    top_out = RING_TOP - (RING_R_OUT - CUP_R)
+    band = (cq.Workplane("XZ")
+            .polyline([(CUP_R - 0.2, RING_TOP), (CUP_R, RING_TOP), (RING_R_OUT, top_out),
+                       (RING_R_OUT, RING_BOTTOM), (RING_R_IN + c, RING_BOTTOM),
+                       (RING_R_IN, RING_BOTTOM + c), (RING_R_IN, STRIP_BOTTOM),
+                       (CUP_R - 0.2, STRIP_BOTTOM)])
+            .close().revolve(360, (0, 0, 0), (0, 1, 0)).val())
+    tip_r = PCB_R - RING_SQUEEZE
+    z0, z1 = RING_BOTTOM + c, STRIP_BOTTOM   # ribs start above the mouth
+    lead = RING_R_IN - tip_r + 0.1           # 45-degree lead-in at each rib's foot
+    lead_in = (cq.Workplane("XZ")
+               .polyline([(tip_r - 1.0, z0 - 0.01), (RING_R_IN + 0.11, z0 - 0.01),
+                          (tip_r - 1.0, z0 + lead + 1.0)])
+               .close().revolve(360, (0, 0, 0), (0, 1, 0)).val())
+    for i in range(RIB_COUNT):
+        rib = (cq.Workplane("XY").workplane(offset=z0)
+               .polyline([(RING_R_IN + 0.1, -RIB_W / 2), (tip_r, -0.15), (tip_r, 0.15),
+                          (RING_R_IN + 0.1, RIB_W / 2)]).close()
+               .extrude(z1 - z0).val()
+               .rotate((0, 0, 0), (0, 0, 1), RIB_ANGLE0 + i * 360.0 / RIB_COUNT))
+        band = band.fuse(rib.cut(lead_in))
+    return band
 
 
 def seam_notch():
-    """The slot the strip's leads leave the cup through: NOTCH_W wide, from below
-    the wall's foot up to NOTCH_TOP, across the wall at NOTCH_THETA."""
-    z0 = STRIP_BOTTOM - 0.5
+    """The slot the strip's leads leave the wall through: NOTCH_W wide, from below
+    the press-fit ring up to NOTCH_TOP, across the wall and the ring at NOTCH_THETA."""
+    z0 = RING_BOTTOM - 0.5
     return (cq.Workplane("XY")
             .box(NOTCH_R_OUT - NOTCH_R_IN, NOTCH_W, NOTCH_TOP - z0, centered=(False, True, False))
             .translate((NOTCH_R_IN, 0, z0)).val()
             .rotate((0, 0, 0), (0, 0, 1), NOTCH_THETA))
 
 
-def cup():
-    """Roof glued to the faceplate underside; the diffuser's flange rests on the
-    inner shelf; the wall carries the strip down to just above the carrier; three
-    arms snap the carrier in place, each over a relief pocket in the wall; the
-    seam notch lets the strip's leads out."""
-    roof = annulus(CUP_R, 35.65, ROOF_UNDER, UNDER)
-    shelf = annulus(36.2, 34.4, UNDER - 2.0, UNDER - 1.2)
-    wall = annulus(CUP_R, GLUE_R, STRIP_BOTTOM, UNDER)
-    for a in CLIP_ANGLES:
-        wall = wall.cut(clip_relief(a))
-    wall = wall.cut(seam_notch())
-    body = roof.fuse(shelf, wall)
-    for a in CLIP_ANGLES:
-        body = body.fuse(carrier_clip(a))
-    return body.clean()
+# The retainer sits inside the cap's rim, so the cap rests on the lens's seat
+# (owner, 2026-12-23). Resting on the retainer, the assembled disc stood 1 to
+# 1.5 mm proud of the face; with the cap straight on the seat it was flush, so
+# the assembled seat stands about SEAT_RISE above its drawn height (support
+# remains, or the encoder pushing the centre up). The retainer's bosses are
+# SEAT_RISE shorter for the same reason: both parts rest on that seat.
+SEAT_RISE = 1.0
+RETAINER_R = 23.9                  # 0.3 mm inside the cap rim's 24.2
 
 
 def encoder_retainer():
-    plate = annulus(25.6, 4.25, SEAT_TOP, RETAINER_TOP)
+    plate = annulus(RETAINER_R, 4.25, SEAT_TOP, RETAINER_TOP)
     for x, y in CAP_SCREWS:
-        plate = plate.fuse(cq.Solid.makeCylinder(5, CAP_SEAT_Z + 7.0, cq.Vector(x, y, -7.0)))
+        plate = plate.fuse(cq.Solid.makeCylinder(5, CAP_SEAT_Z - SEAT_RISE + 7.0, cq.Vector(x, y, -7.0)))
         plate = plate.cut(cq.Solid.makeCylinder(1.25, CAP_SEAT_Z + 8.02, cq.Vector(x, y, -8.01)))
     return plate.clean()
 
@@ -307,8 +309,13 @@ def centre_cap():
 
 
 def spacer():
-    """Fills the gap from the encoder's shoulder to the seat's top."""
-    return annulus(8, 5, ENC_SHOULDER_Z, SEAT_TOP)
+    """Fills the gap from the encoder's shoulder to the seat's top. Its hole is a
+    close fit on the M7 thread (Ø7.3: printed holes come out about 0.2 small),
+    so it stays centred (owner, 2026-12-23: the Ø10 hole was loose)."""
+    return annulus(8, SPACER_HOLE_D / 2.0, ENC_SHOULDER_Z, SEAT_TOP)
+
+
+SPACER_HOLE_D = 7.3
 
 
 def led_strip():
@@ -337,7 +344,7 @@ def bench_faceplate():
     """BENCH STAND-IN for the faceplate (print BLACK, #1090): a 2 mm plate with
     the real Ø67 window on four legs, so the console ring can be lit and judged
     at its real optics (34 LEDs, 3 mm chamber) before the ring choice is made.
-    Printed plate-down, the bed face is the visible face. The cup's roof glues
+    Printed plate-down, the bed face is the visible face. The lens's roof glues
     (or tapes) to the plate's underside exactly as it will to the metal; the
     sides are open between the legs, so the carrier's cable leaves freely."""
     h = FACEPLATE_T
@@ -359,13 +366,13 @@ def bench_faceplate():
 def print_pose(name, shape):
     """Bed orientation, as the standalone ring prints them: the visible or glue
     face down for the diffuser, cup and cap, everything else as modelled."""
-    if name in ("diffuser", "cup", "centre_cap"):
+    if name in ("lens", "centre_cap"):
         shape = shape.rotate((0, 0, 0), (1, 0, 0), 180)
     return shape.translate((0, 0, -shape.BoundingBox().zmin))
 
 
 def parts():
-    return {"diffuser": diffuser(), "cup": cup(), "encoder_retainer": encoder_retainer(),
+    return {"lens": lens(), "encoder_retainer": encoder_retainer(),
             "centre_cap": centre_cap(), "encoder_spacer": spacer()}
 
 
@@ -374,17 +381,17 @@ def check():
     assert CUP_R + 0.5 <= SCREEN7_CLEAR_R - 2.0, (
         f"cup r {CUP_R:.2f} leaves under 2 mm to the 7in module at r {SCREEN7_CLEAR_R}")
     assert LENS_R < WINDOW_R, "lens does not pass the coated window"
-    assert 35.4 > WINDOW_R + 1.0, "diffuser flange does not reach under the faceplate"
-    assert LED_FACE_R > 36.2, "LED faces foul the cup's diffuser shelf"
+    assert CUP_R - WINDOW_R >= 5.0, "the roof's glue ring is under 5 mm wide"
+    assert LED_FACE_R > LENS_R + 1.0, "LED faces foul the lens"
     assert STRIP_TOP <= UNDER - 2.0, "strip top reaches the shelf/roof"
     assert STRIP_BOTTOM > CARRIER_TOP, "strip edge reaches below the carrier PCB top"
     assert CUP_R < TOWER_CLEAR_R, "cup wall reaches the 7in tower's clearance"
-    # the arms reach past it, at bearings away from the tower: test_console_ring.py
-    # measures their full flex against the tower's STEP
-    assert clip_root_strain() <= CLIP_STRAIN_MAX, "snap arm root strains too far"
-    assert CUP_R + CLIP_GAP > PCB_R + 0.2, "snap arms grip the board edge radially"
-    assert CLIP_CATCH_R <= PCB_R - 0.6, "catch overlaps the board edge by too little"
-    assert CLIP_CATCH_R > CARRIER_PARTS_R + 1.0, "catch reaches the carrier's underside parts"
+    assert RING_R_OUT < TOWER_CLEAR_R, "the press-fit ring reaches the 7in tower's clearance"
+    assert 0.1 <= RING_SQUEEZE <= 0.25, "the ribs' squeeze is outside a printable press fit"
+    assert RING_CLEAR >= 0.1, "the bore itself grips the board: the ribs no longer set the fit"
+    assert RING_R_OUT - RING_R_IN >= 1.0, "the press-fit ring is too thin to hold its shape"
+    assert RING_BOTTOM + RING_MOUTH + 0.3 <= PCB_BOTTOM, "the ribs' lead-in reaches the board's edge"
+    assert PCB_R - RING_SQUEEZE > CARRIER_PARTS_R + 1.0, "a rib reaches the carrier's underside parts"
     assert (ENC_BODY_HALF_W ** 2 + ENC_BODY_REACH ** 2) ** 0.5 + ENC_BODY_TOL < SEAT_HOLE_R, (
         "the encoder body's corners reach the diffuser seat")
     assert NECK_BOTTOM - CARRIER_TOP >= FRONT_JOINT_H + 0.5, "front solder joints reach the neck"
@@ -393,14 +400,14 @@ def check():
         "the encoder's thread does not pass the nut")
     assert CARRIER_TOP + ENC_SHAFT_TIP - KNOB_BOTTOM < KNOB_BORE, "shaft bottoms in the knob"
     assert KNOB_BOTTOM >= ENC_PUSH_MAX, "a full press bottoms the knob on the face"
-    assert CLIP_RELIEF_GAP >= 0.5, "arm relief too narrow to stay open in an FDM print"
-    assert CLIP_RELIEF_R - GLUE_R >= WALL_MIN, "relief leaves too little wall behind the strip"
-    for a in CLIP_ANGLES:
-        assert min(abs(a), abs(360 - a)) > 15, "a snap arm sits on the strip seam"
+    assert RETAINER_R + 5.0 > 18.0 + 5.0 and RETAINER_R < 24.2 - 0.25, "the retainer does not fit inside the cap's rim"
+    for i in range(RIB_COUNT):
+        a = (RIB_ANGLE0 + i * 360.0 / RIB_COUNT) % 360.0
+        assert min(a, 360 - a) > 10, "a crush rib sits in the lead slot"
     half_gap = degrees(SEAM / NEUTRAL_R) / 2.0
     assert abs(NOTCH_THETA) + degrees(NOTCH_W / 2.0 / GLUE_R) < half_gap, (
         "the seam notch reaches the strip's glue band past the seam gap")
-    assert NOTCH_R_IN < GLUE_R and NOTCH_R_OUT > CUP_R, "the seam notch does not cross the wall"
+    assert NOTCH_R_IN < GLUE_R and NOTCH_R_OUT > RING_R_OUT, "the seam notch does not cross the wall and ring"
     assert NOTCH_W >= LEAD_D + 0.6, "the seam notch pinches the leads"
     assert NOTCH_TOP >= TOP_LEAD_Z + LEAD_D / 2.0 + 0.3, "the seam notch's top pinches the top lead"
     assert NOTCH_TOP < ROOF_UNDER - 1.0, "the seam notch reaches into the roof"
@@ -418,7 +425,7 @@ def export():
         cq.exporters.export(shape, str(OUT / f"console_ring_{name}.step"))
         cq.exporters.export(print_pose(name, shape), str(OUT / f"console_ring_{name}.stl"),
                             tolerance=0.03, angularTolerance=0.1)
-        asm.add(shape, name=name, color=cq.Color("ivory" if name in ("diffuser", "cup") else "black"))
+        asm.add(shape, name=name, color=cq.Color("ivory" if name == "lens" else "black"))
     bench = bench_faceplate()
     cq.exporters.export(bench, str(OUT / "console_ring_bench_faceplate.step"))
     cq.exporters.export(print_pose("bench", bench.rotate((0, 0, 0), (1, 0, 0), 180)),

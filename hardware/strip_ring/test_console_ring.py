@@ -23,25 +23,38 @@ class ConsoleRingTest(unittest.TestCase):
         40-LED strip would put them 9.6 mm out."""
         self.assertLess(ring.LED_FACE_R - ring.LENS_R, 3.5)
 
-    def test_lens_face_is_flush_and_the_carrier_sits_one_light_lift_down(self):
-        self.assertAlmostEqual(ring.diffuser().BoundingBox().zmax, 0.0, places=6)
+    def test_lens_face_stands_proud_and_the_carrier_sits_one_light_lift_down(self):
+        # the owner's first print sat below the faceplate top: the face stands 0.5 proud
+        self.assertAlmostEqual(ring.lens().BoundingBox().zmax, ring.LENS_PROUD, places=6)
         # the cap sits one disc thickness down; the glued aluminium disc is flush
         self.assertAlmostEqual(ring.centre_cap().BoundingBox().zmax, -ring.DISC_T, places=6)
-        self.assertLess(ring.cup().BoundingBox().zmax, -ring.FACEPLATE_T + 1e-6)
+
+    def test_one_piece_only_the_lens_rises_through_the_window(self):
+        """The lens and the roof are one part (owner, 2026-12-23). Above the
+        faceplate underside there is only the lens, inside the coated window;
+        outside it the roof's glue face is a flat ring at the underside, from
+        the lens out to the wall, and the part is one solid."""
+        lens = ring.lens()
+        self.assertEqual(len(lens.Solids()), 1)
+        above = ring.annulus(ring.CUP_R + 1.0, ring.WINDOW_R, ring.UNDER + 1e-3, ring.LENS_PROUD + 0.1)
+        self.assertLess(lens.intersect(above).Volume(), 1e-6)
+        glue = ring.annulus(ring.CUP_R, ring.LENS_R, ring.UNDER - 0.01, ring.UNDER)
+        self.assertAlmostEqual(lens.intersect(glue).Volume(), glue.Volume(), delta=0.05)
+        self.assertGreaterEqual(ring.CUP_R - ring.WINDOW_R, 5.0)
 
     def test_lens_reinforcement_stays_inside_the_light_chamber(self):
         """The neck's taper and the corner fills (SEG-219) add plastic only inside
         the chamber, so no face that meets another part moves. Between the fills
         the face keeps its thickness. Control: the plain lens has open corners."""
-        face = -ring.LENS_FACE_T
+        face = ring.LENS_FACE_Z
         r_in, r_out = ring.CHAMBER_R_IN, ring.CHAMBER_R_OUT
-        lens = ring.diffuser()
+        lens = ring.lens()
         self.assertTrue(lens.isValid())
         self.assertEqual(len(lens.Solids()), 1)
         # the plain section's walls: everything the reinforcement may sit inside of
-        walls = [ring.annulus(r_in, ring.LENS_BORE_R, ring.NECK_BOTTOM, 0.0),
-                 ring.annulus(ring.LENS_R, ring.LENS_BORE_R, face, 0.0),
-                 ring.annulus(ring.LENS_R, r_out, face - ring.LENS_CORNER, 0.0)]
+        walls = [ring.annulus(r_in, ring.LENS_BORE_R, ring.NECK_BOTTOM, ring.LENS_PROUD),
+                 ring.annulus(ring.LENS_R, ring.LENS_BORE_R, face, ring.LENS_PROUD),
+                 ring.annulus(ring.LENS_R, r_out, face - ring.LENS_CORNER, ring.LENS_PROUD)]
         chamber = ring.annulus(r_out, r_in, ring.NECK_TAPER_Z, face)
         for part in ring.lens_reinforcement():
             self.assertLess(part.cut(chamber, *walls).Volume(), 1e-6)
@@ -49,87 +62,65 @@ class ConsoleRingTest(unittest.TestCase):
             self.assertLess(part.cut(lens).Volume(), 1e-6)
             # control: in the plain lens the same volume is open
             self.assertGreater(part.cut(*walls).Volume(), 10.0)
-        # below the taper the neck is as it was, clear of the carrier's joints
-        foot = ring.annulus(r_in + 1.0, r_in, ring.NECK_BOTTOM, ring.NECK_TAPER_Z)
-        self.assertLess(lens.intersect(foot).Volume(), 1e-6)
         # the face between the fills
         a = r_in + ring.NECK_EXTRA + ring.LENS_CORNER
         b = r_out - ring.LENS_CORNER
         self.assertGreater(b - a, 3.9)
         self.assertLess(lens.intersect(ring.annulus(b, a, ring.UNDER - 1.2, face)).Volume(), 1e-6)
-        band = ring.annulus(b, a, face, 0.0)
+        band = ring.annulus(b, a, face, ring.LENS_PROUD)
         self.assertAlmostEqual(lens.intersect(band).Volume(), band.Volume(), places=3)
 
-    def test_snap_arms_hold_the_carrier_without_clamping_it(self):
-        """The carrier snap-mounts (#1090): at its nominal height the board
-        touches nothing of the cup, and if it drops the catches stop it."""
-        import cadquery as cq
-        from math import atan2, degrees
-        cup = ring.cup()
+    def test_carriers_soldered_pin_ends_stand_clear(self):
+        """The carrier's THT parts solder on its top face, so their pin ends
+        stand up under the lens's neck and the strip. Nothing of the lens or the
+        cup comes within 3 mm of the board over the pads' radii, at any rotation
+        of the board: the first printed lens, 2.9 mm above them, sat on them."""
+        r_in, r_out = ring.CARRIER_TAILS_R
+        tails = ring.annulus(r_out, r_in, ring.CARRIER_TOP, ring.CARRIER_TOP + 3.0)
+        self.assertLess(ring.lens().intersect(tails).Volume(), 1e-6)
+        # the lens's neck now ends at the seat floor, 6 mm up
+        self.assertLess(ring.lens().intersect(ring.annulus(r_out, r_in, ring.CARRIER_TOP, ring.CARRIER_TOP + 5.5)).Volume(), 1e-6)
+        # the strip's LEDs start higher still, and its backing lies outside the pads
+        self.assertGreater(ring.STRIP_BOTTOM + (ring.STRIP_W - ring.LED_SIDE) / 2 - ring.CARRIER_TOP, 3.0)
+        self.assertGreater(ring.BACK_R - ring.FPC_T, r_out)
 
-        def board(dz):
+    def test_board_presses_in_snug_and_only_the_ribs_bear_on_it(self):
+        """The carrier presses into the ring at the wall's foot (SEG-223): at its
+        height the board's edge cuts into every crush rib by RING_SQUEEZE and
+        touches no other part of the cup. Moved 0.3 mm sideways it would cut far
+        deeper, so it stays centred. Lifted 0.2 mm it would run into the wall's
+        foot, the stop above it."""
+        import cadquery as cq
+        cup = ring.lens()
+
+        def board(dx=0.0, dz=0.0, r=ring.PCB_R):
             return (cq.Workplane("XY").workplane(offset=ring.PCB_BOTTOM + dz)
-                    .circle(ring.PCB_R).extrude(ring.PCB_T).val())
-        self.assertLess(cup.intersect(board(0.0)).Volume(), 1e-6)
-        self.assertLess(cup.intersect(board(-ring.CLIP_PLAY + 0.01)).Volume(), 1e-6)
-        self.assertGreater(cup.intersect(board(-ring.CLIP_PLAY - 0.2)).Volume(), 1.0)
-        # three arms, none on the strip seam
-        lows = {round(degrees(atan2(v.Y, v.X))) % 360 for v in cup.Vertices()
-                if v.Z < ring.PCB_BOTTOM - ring.CLIP_PLAY - 0.5}
-        for a in lows:
-            self.assertGreater(min(a, 360 - a), 15)
+                    .circle(r).extrude(ring.PCB_T).val().translate((dx, 0, 0)))
+        bite = cup.intersect(board()).Volume()
+        self.assertGreater(bite, 0.5)
+        # only the ribs: shrink the board by the squeeze and nothing touches
+        self.assertLess(cup.intersect(board(r=ring.PCB_R - ring.RING_SQUEEZE - 0.01)).Volume(), 1e-6)
+        self.assertGreater(cup.intersect(board(dx=0.3)).Volume(), 2.0 * bite)
+        self.assertGreater(cup.intersect(board(dz=0.2, r=ring.PCB_R - 0.5)).Volume(), 1.0)
+        # twelve ribs, none in the lead slot
+        for i in range(ring.RIB_COUNT):
+            a = (ring.RIB_ANGLE0 + i * 360.0 / ring.RIB_COUNT) % 360.0
+            self.assertGreater(min(a, 360 - a), 10)
 
-    def test_snap_arms_are_stronger_and_strain_less_than_the_first_print(self):
-        """The first print's 1.0 x 6 mm arms snapped along a layer line. These
-        have over four times the root bending strength (width x thickness
-        squared) and still strain the root less at full flex."""
-        strength = ring.CLIP_W * ring.CLIP_T_ROOT ** 2 / (6.0 * 1.0 ** 2)
-        self.assertGreater(strength, 4.0)
-        self.assertLess(ring.clip_root_strain(), 0.005)
-
-    def test_spacer_matches_the_measured_encoder(self):
-        """The board hangs from the ACZ11's shoulder: the spacer runs from the
-        shoulder, 6.39 above the board as measured, to the seat's top, and the
-        nut still has thread above it."""
-        bb = ring.spacer().BoundingBox()
-        self.assertAlmostEqual(bb.zmin, ring.CARRIER_TOP + ring.ENC_BODY_H, places=6)
-        self.assertAlmostEqual(bb.zmax, ring.SEAT_TOP, places=6)
-        self.assertAlmostEqual(bb.zlen, 1.695, places=3)
-        thread_past_nut = (ring.ENC_SHOULDER_Z + ring.ENC_BUSHING_L
-                           - (ring.RETAINER_TOP + ring.NUT_T_MAX))
-        self.assertGreaterEqual(thread_past_nut, 0.0)
-
-    def test_encoder_body_clears_the_diffuser_seat_at_any_rotation(self):
-        """The ACZ11 body rises 0.3 into the seat's hole. Swept through every
-        rotation of the carrier (a cylinder at its corner radius plus the
-        drawing tolerance), it touches nothing of the diffuser. Control: the
-        old 9.25 hole would."""
+    def test_lead_slot_runs_through_the_ring(self):
+        """The strip's leads leave through the seam slot; DIN runs down past the
+        board's edge, so the slot is open through the ring to below it."""
         import cadquery as cq
-        reach = (ring.ENC_BODY_HALF_W ** 2 + ring.ENC_BODY_REACH ** 2) ** 0.5 + ring.ENC_BODY_TOL
-        body = cq.Solid.makeCylinder(reach, ring.ENC_BODY_H,
-                                     cq.Vector(0, 0, ring.CARRIER_TOP))
-        self.assertLess(ring.diffuser().intersect(body).Volume(), 1e-6)
-        old_seat = ring.annulus(ring.SEAT_R, 9.25, ring.SEAT_TOP - 2.0, ring.SEAT_TOP)
-        self.assertGreater(old_seat.intersect(body).Volume(), 0.1)
+        from math import radians, cos, sin
+        cup = ring.lens()
+        a = radians(ring.NOTCH_THETA)
+        for z in (ring.STRIP_BOTTOM - 0.5, ring.PCB_BOTTOM, ring.RING_BOTTOM + 0.1):
+            probe = cq.Solid.makeSphere(0.5, cq.Vector(40.8 * cos(a), 40.8 * sin(a), z))
+            self.assertLess(cup.intersect(probe).Volume(), 1e-6, f"z {z}")
 
-    def test_relief_opens_the_gap_behind_every_arm(self):
-        """Behind each arm, from the wall's foot up to the root chamfer, the half
-        millimetre next to the arm's inner face is air, so the print cannot fuse
-        arm and wall. Control: the plain wall does fill that zone."""
-        r_in = ring.CUP_R + ring.CLIP_GAP
-        cup = ring.cup()
-        plain_wall = ring.annulus(ring.CUP_R, ring.GLUE_R, ring.STRIP_BOTTOM, ring.UNDER)
-        for a in ring.CLIP_ANGLES:
-            zone = ring._sector(r_in, r_in - 0.5, ring.STRIP_BOTTOM,
-                                ring.CLIP_ROOT_Z - ring.CLIP_ROOT_CHAMFER, a, ring.CLIP_W)
-            self.assertLess(cup.intersect(zone).Volume(), 1e-6, f"arm at {a}")
-            self.assertGreater(plain_wall.intersect(zone).Volume(), 1.0, f"control at {a}")
-
-    def test_flexed_arms_clear_the_printed_7in_tower(self):
-        """While the board's edge pushes the catches out, the arms sweep 1 mm
-        further out; that sweep stays TOWER_FLEX_AIR clear of the printed tower,
-        so no notch is needed. Control: an arm turned to 90 deg, the tower's
-        nearest bearing, would not clear it."""
+    def test_ring_clears_the_printed_7in_tower(self):
+        """The ring runs right round the cup, so it passes the printed tower's
+        nearest bearing; it stays TOWER_AIR clear of the tower's STEP."""
         import cadquery as cq
         enclosure_dir = Path(__file__).resolve().parents[1] / "enclosure"
         sys.path.insert(0, str(enclosure_dir))
@@ -143,21 +134,53 @@ class ConsoleRingTest(unittest.TestCase):
         o = cq.Vector(*under) + n * ring.FACEPLATE_T  # ring z = 0: faceplate top
         to_tower = cq.Matrix([[x.x, y.x, n.x, o.x], [x.y, y.y, n.y, o.y],
                               [x.z, y.z, n.z, o.z]])
+        self.assertGreater(ring.carrier_ring().transformGeometry(to_tower).distance(tower),
+                           ring.TOWER_AIR)
 
-        def gap(shape):
-            return shape.transformGeometry(to_tower).distance(tower)
-        for a in ring.CLIP_ANGLES:
-            self.assertGreater(gap(ring.clip_flex_envelope(a)), ring.TOWER_FLEX_AIR, f"arm at {a}")
-        self.assertLess(gap(ring.clip_flex_envelope(90.0)), ring.TOWER_FLEX_AIR)
+    def test_cap_passes_the_retainer_to_the_seat(self):
+        """The cap's rim clears the retainer all round, so the cap rests on the
+        lens's seat; lowered onto it, the cap touches the retainer nowhere
+        (owner, 2026-12-23). Control: the old Ø51.2 retainer stops the rim."""
+        cap = ring.centre_cap().translate((0, 0, ring.SEAT_TOP + 7.0))   # rim on the seat
+        ret = ring.encoder_retainer()
+        self.assertLess(cap.intersect(ret).Volume(), 1e-6)
+        old = ring.annulus(25.6, 4.25, ring.SEAT_TOP, ring.RETAINER_TOP)
+        self.assertGreater(cap.intersect(old).Volume(), 1.0)
+        self.assertLessEqual(ret.BoundingBox().xlen, 2 * ring.RETAINER_R + 1e-6)
+
+    def test_spacer_matches_the_measured_encoder(self):
+        """The board hangs from the ACZ11's shoulder: the spacer runs from the
+        shoulder, 6.39 above the board as measured, to the seat's top, and the
+        nut still has thread above it."""
+        bb = ring.spacer().BoundingBox()
+        self.assertAlmostEqual(bb.zmin, ring.CARRIER_TOP + ring.ENC_BODY_H, places=6)
+        self.assertAlmostEqual(bb.zmax, ring.SEAT_TOP, places=6)
+        self.assertAlmostEqual(bb.zlen, 1.695, places=3)
+        thread_past_nut = (ring.ENC_SHOULDER_Z + ring.ENC_BUSHING_L
+                           - (ring.RETAINER_TOP + ring.NUT_T_MAX))
+        self.assertGreaterEqual(thread_past_nut, 0.0)
+
+    def test_encoder_body_clears_the_lens_seat_at_any_rotation(self):
+        """The ACZ11 body rises 0.3 into the seat's hole. Swept through every
+        rotation of the carrier (a cylinder at its corner radius plus the
+        drawing tolerance), it touches nothing of the lens. Control: the
+        old 9.25 hole would."""
+        import cadquery as cq
+        reach = (ring.ENC_BODY_HALF_W ** 2 + ring.ENC_BODY_REACH ** 2) ** 0.5 + ring.ENC_BODY_TOL
+        body = cq.Solid.makeCylinder(reach, ring.ENC_BODY_H,
+                                     cq.Vector(0, 0, ring.CARRIER_TOP))
+        self.assertLess(ring.lens().intersect(body).Volume(), 1e-6)
+        old_seat = ring.annulus(ring.SEAT_R, 9.25, ring.SEAT_TOP - 2.0, ring.SEAT_TOP)
+        self.assertGreater(old_seat.intersect(body).Volume(), 0.1)
 
     def test_seam_notch_lets_the_leads_out_and_leaves_the_rest_whole(self):
         """The strip's leads leave the cup through a slot in the wall at the
         seam (SEG-118): open at the wall's foot, up past the top lead, through
         the whole wall. It cuts nothing of the glue band outside the seam gap,
-        stays clear of every arm and its relief, and leaves the roof whole."""
+        and leaves the roof whole."""
         import cadquery as cq
         from math import degrees
-        cup = ring.cup()
+        cup = ring.lens()
         slot = ring.seam_notch()
         # the slot is air from the wall's foot to its top; control: plain wall
         probe = (cq.Workplane("XY")
@@ -175,11 +198,8 @@ class ConsoleRingTest(unittest.TestCase):
                            ring.STRIP_TOP + 0.1, 0.0, 2 * ring.NEUTRAL_R * half_gap / degrees(1))
         band = band.cut(gap)
         self.assertAlmostEqual(cup.intersect(band).Volume(), band.Volume(), places=3)
-        # clear of the arms and their reliefs, and below the roof
-        for a in ring.CLIP_ANGLES:
-            self.assertGreater(slot.distance(ring.carrier_clip(a)), 10.0, f"arm at {a}")
-            self.assertGreater(slot.distance(ring.clip_relief(a)), 10.0, f"relief at {a}")
-        roof = ring.annulus(ring.CUP_R, 35.65, ring.ROOF_UNDER, ring.UNDER)
+        # below the roof
+        roof = ring.annulus(ring.CUP_R, ring.LENS_R, ring.ROOF_UNDER, ring.UNDER)
         self.assertLess(slot.intersect(roof).Volume(), 1e-6)
         # it takes out the wall in the slot and nothing else
         removed = plain_wall.intersect(slot).Volume()
@@ -191,8 +211,8 @@ class ConsoleRingTest(unittest.TestCase):
         # the window is the faceplate's, and the cup's glue face meets the
         # plate underside exactly where it meets the metal
         self.assertEqual(ring.BENCH_WINDOW_R, 33.5)
-        self.assertAlmostEqual(ring.cup().BoundingBox().zmax, -ring.FACEPLATE_T, places=6)
-        self.assertLess(ring.cup().BoundingBox().zmin, 0)
+        glue = ring.annulus(ring.CUP_R, ring.BENCH_WINDOW_R, ring.UNDER - 0.01, ring.UNDER)
+        self.assertGreater(ring.lens().intersect(glue).Volume(), 0.9 * glue.Volume())
         self.assertGreater(ring.BENCH_LEG_H, 26.0)
 
 
