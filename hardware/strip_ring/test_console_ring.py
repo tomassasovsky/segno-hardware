@@ -23,8 +23,9 @@ class ConsoleRingTest(unittest.TestCase):
         40-LED strip would put them 9.6 mm out."""
         self.assertLess(ring.LED_FACE_R - ring.LENS_R, 3.5)
 
-    def test_lens_face_is_flush_and_the_carrier_sits_one_light_lift_down(self):
-        self.assertAlmostEqual(ring.lens().BoundingBox().zmax, 0.0, places=6)
+    def test_lens_face_stands_proud_and_the_carrier_sits_one_light_lift_down(self):
+        # the owner's first print sat below the faceplate top: the face stands 0.5 proud
+        self.assertAlmostEqual(ring.lens().BoundingBox().zmax, ring.LENS_PROUD, places=6)
         # the cap sits one disc thickness down; the glued aluminium disc is flush
         self.assertAlmostEqual(ring.centre_cap().BoundingBox().zmax, -ring.DISC_T, places=6)
 
@@ -35,7 +36,7 @@ class ConsoleRingTest(unittest.TestCase):
         the lens out to the wall, and the part is one solid."""
         lens = ring.lens()
         self.assertEqual(len(lens.Solids()), 1)
-        above = ring.annulus(ring.CUP_R + 1.0, ring.WINDOW_R, ring.UNDER + 1e-3, 0.1)
+        above = ring.annulus(ring.CUP_R + 1.0, ring.WINDOW_R, ring.UNDER + 1e-3, ring.LENS_PROUD + 0.1)
         self.assertLess(lens.intersect(above).Volume(), 1e-6)
         glue = ring.annulus(ring.CUP_R, ring.LENS_R, ring.UNDER - 0.01, ring.UNDER)
         self.assertAlmostEqual(lens.intersect(glue).Volume(), glue.Volume(), delta=0.05)
@@ -45,15 +46,15 @@ class ConsoleRingTest(unittest.TestCase):
         """The neck's taper and the corner fills (SEG-219) add plastic only inside
         the chamber, so no face that meets another part moves. Between the fills
         the face keeps its thickness. Control: the plain lens has open corners."""
-        face = -ring.LENS_FACE_T
+        face = ring.LENS_FACE_Z
         r_in, r_out = ring.CHAMBER_R_IN, ring.CHAMBER_R_OUT
         lens = ring.lens()
         self.assertTrue(lens.isValid())
         self.assertEqual(len(lens.Solids()), 1)
         # the plain section's walls: everything the reinforcement may sit inside of
-        walls = [ring.annulus(r_in, ring.LENS_BORE_R, ring.NECK_BOTTOM, 0.0),
-                 ring.annulus(ring.LENS_R, ring.LENS_BORE_R, face, 0.0),
-                 ring.annulus(ring.LENS_R, r_out, face - ring.LENS_CORNER, 0.0)]
+        walls = [ring.annulus(r_in, ring.LENS_BORE_R, ring.NECK_BOTTOM, ring.LENS_PROUD),
+                 ring.annulus(ring.LENS_R, ring.LENS_BORE_R, face, ring.LENS_PROUD),
+                 ring.annulus(ring.LENS_R, r_out, face - ring.LENS_CORNER, ring.LENS_PROUD)]
         chamber = ring.annulus(r_out, r_in, ring.NECK_TAPER_Z, face)
         for part in ring.lens_reinforcement():
             self.assertLess(part.cut(chamber, *walls).Volume(), 1e-6)
@@ -66,7 +67,7 @@ class ConsoleRingTest(unittest.TestCase):
         b = r_out - ring.LENS_CORNER
         self.assertGreater(b - a, 3.9)
         self.assertLess(lens.intersect(ring.annulus(b, a, ring.UNDER - 1.2, face)).Volume(), 1e-6)
-        band = ring.annulus(b, a, face, 0.0)
+        band = ring.annulus(b, a, face, ring.LENS_PROUD)
         self.assertAlmostEqual(lens.intersect(band).Volume(), band.Volume(), places=3)
 
     def test_carriers_soldered_pin_ends_stand_clear(self):

@@ -5,8 +5,8 @@ printed top cover, sleeve and bottom. Inside the console the 2 mm aluminium
 faceplate is the cover and the case is the enclosure, so this variant keeps
 only what sits between the faceplate and the ring carrier:
 
-  lens       white, one piece (owner, 2026-12-23): the lens flush with the
-             faceplate top in the Ø67 window, its inner neck and the encoder
+  lens       white, one piece (owner, 2026-12-23): the lens 0.5 mm proud of
+             the faceplate top in the Ø67 window, its inner neck and the encoder
              seat; round it a roof glued to the faceplate underside; the wall
              under the roof carries the strip, LEDs facing in; and the carrier
              presses into a ring at the wall's foot. It was a lens and a cup,
@@ -14,7 +14,8 @@ only what sits between the faceplate and the ring carrier:
              were white and the cup was glued anyway, so they are one part;
   retainer, spacer, centre cap
              the standalone encoder stack, the spacer sized for the fitted
-             encoder, cap flush with the face.
+             encoder, disc flush with the
+             faceplate top, 0.5 mm below the lens face.
 
 Why 34 LEDs: owner's call, 2026-09-30 (#1090). 34 was first forced by the 7in
 module (42.9 from the axis at ENC_V 229.16). Since the ring moved to ENC_V 215.0
@@ -106,6 +107,11 @@ NECK_BOTTOM = SEAT_TOP - 2.0
 # All of it is inside the light chamber: the face keeps its thickness between the
 # fills, and every face that meets the lid, cup, retainer or carrier is unchanged.
 LENS_FACE_T = 0.8
+# The owner's first one-piece lens (2026-12-24) sat below the faceplate's top
+# in the window; the face now stands LENS_PROUD above it, and the light
+# chamber rises with it so the face keeps its thickness.
+LENS_PROUD = 0.5
+LENS_FACE_Z = LENS_PROUD - LENS_FACE_T   # the face's underside, the chamber's top
 CHAMBER_R_IN, CHAMBER_R_OUT = 26.65, 32.6  # the neck's outer face, the lens wall's inner
 NECK_EXTRA = 0.4                   # added to the neck's 0.8 mm at the flange's underside
 NECK_TAPER_Z = SEAT_TOP - 2.0      # the thickening starts here, at the seat floor's underside
@@ -191,11 +197,11 @@ def lens():
     glued to the faceplate underside, the wall that carries the strip down to
     just above the carrier, the ring the carrier presses into, and the seam
     notch that lets the strip's leads out."""
-    body = annulus(LENS_R, LENS_BORE_R, ROOF_UNDER, 0.0)
+    body = annulus(LENS_R, LENS_BORE_R, ROOF_UNDER, LENS_PROUD)
     roof = annulus(CUP_R, LENS_R - 0.2, ROOF_UNDER, UNDER)
     wall = annulus(CUP_R, GLUE_R, STRIP_BOTTOM, UNDER)
     body = body.fuse(roof, wall, carrier_ring())
-    body = body.cut(annulus(CHAMBER_R_OUT, CHAMBER_R_IN, ROOF_UNDER - 0.01, -LENS_FACE_T))
+    body = body.cut(annulus(CHAMBER_R_OUT, CHAMBER_R_IN, ROOF_UNDER - 0.01, LENS_FACE_Z))
     entrance = (cq.Workplane("XZ")
                 .polyline([(CHAMBER_R_OUT, ROOF_UNDER - 0.01), (LENS_R - 0.39, ROOF_UNDER - 0.01),
                            (CHAMBER_R_OUT, UNDER - 0.40)])
@@ -210,7 +216,7 @@ def lens():
 def lens_reinforcement():
     """The neck's taper with the corner fill above it, and the fill in the lens
     wall's corner; each overlaps the part it joins by 0.2."""
-    face, c = -LENS_FACE_T, LENS_CORNER
+    face, c = LENS_FACE_Z, LENS_CORNER
     r_in, r_out = CHAMBER_R_IN + NECK_EXTRA, CHAMBER_R_OUT
     neck = [(CHAMBER_R_IN - 0.2, NECK_TAPER_Z), (CHAMBER_R_IN, NECK_TAPER_Z), (r_in, UNDER - 1.2),
             (r_in, face - c), (r_in + c, face), (r_in + c, face + 0.2), (CHAMBER_R_IN - 0.2, face + 0.2)]
