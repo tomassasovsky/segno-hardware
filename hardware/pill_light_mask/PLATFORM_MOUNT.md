@@ -176,3 +176,7 @@ python top_mount.py
 python check_top_mount.py
 python top_mount_preview.py
 ```
+
+The cover's bezel opening follows the lens nose plus 0.2 mm (60.5 × 6.5 mm
+since SEG-222 drew the nose at 60.3 × 6.3). That opening has not been printed
+with the larger nose; check the fit on the first print.

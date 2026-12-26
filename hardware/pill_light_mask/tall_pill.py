@@ -2,8 +2,11 @@
 
 Z=0 is the mounting flange. Four 0.2 mm pads touch the sheet underside;
 the lens face and the outside of the 2 mm sheet are both at Z=2.2.
+The lens flange presses into a pocket on top of the carrier, held by crush
+ribs, and is then glued; nothing flexes.
 """
 
+import math
 from pathlib import Path
 import sys
 
@@ -35,8 +38,34 @@ CARRIER_WALL = 0.7  # The tray walls locate the PCB; the full floor carries it.
 FIT_CLEARANCE = 0.25  # Per side; a removable slip fit, not a snap connection.
 MASK_WALL = 1.6
 MASK_TOP = FACE_TOP
-LENS_LENGTH = enclosure.LED_SLOT_W - enclosure.LED_INS_CLR
-LENS_WIDTH = enclosure.LED_SLOT_H - enclosure.LED_INS_CLR
+# The nose is drawn 0.3 mm over the 60 x 6 slot. Printed in PETG it fits the
+# painted slot snugly; drawn 0.2 mm under (59.8 x 5.8) it was loose. Chosen
+# from two fit tests on the faceplate, 2026-12-17 (SEG-222).
+LENS_OVERSIZE = 0.3
+LENS_LENGTH = enclosure.LED_SLOT_W + LENS_OVERSIZE
+LENS_WIDTH = enclosure.LED_SLOT_H + LENS_OVERSIZE
+# The carrier's wall rises around the ends of the lens flange, up to the flange
+# top, so the flange presses into a pocket. A vertical crush rib in each of the
+# pocket's four rounded corners squashes as it goes in. 0.5 mm was firm by hand
+# of 0.2 / 0.35 / 0.5 printed in PETG, 2026-12-18 (SEG-222).
+# The carrier is no wider than the flange. The support beam's top pad runs
+# 1.47 mm behind the flange of each front-row pill (segno_enclosure.py,
+# LED_BEAM_MIN); a wall along the long sides, as first printed, made the
+# carrier 16.6 mm wide and it hit the beam on the console (owner, 2026-12-19).
+# So the pocket's long sides are open and only its corners hold the flange.
+# With 1.2 mm at the ends the corner walls were thin crescents that bent away
+# from the ribs and did not hold the lens (owner, 2026-12-19). The ends are
+# solid blocks now: the carrier runs 4 mm past the pocket at each end, which
+# leaves about 4 mm of wall behind each rib. The pills are 101 mm apart.
+POCKET_CLEAR = 0.1  # Per side, flange to pocket wall.
+POCKET_WALL = 4.0  # At the ends, along the length.
+RIB_R = 0.5
+RIB_IN = 0.5  # How far each rib stands into the pocket.
+RIB_Y = 5.0  # Rib height off the centreline, on the pocket's corner arcs.
+POCKET_LENGTH = LENGTH + 2 * POCKET_CLEAR
+POCKET_WIDTH = WIDTH + 2 * POCKET_CLEAR
+CARRIER_LENGTH = POCKET_LENGTH + 2 * POCKET_WALL
+CARRIER_WIDTH = WIDTH
 WIRE_WIDTH = 8.0
 WIRE_TOP = BASE_BOTTOM + 3.5  # Below the LED emitting plane.
 WIRE_FLOOR = BASE_BOTTOM + 0.6
@@ -51,7 +80,7 @@ def stadium(length, width, bottom, height):
 
 def wire_relief(bottom, top):
     """End openings; leave the entire strip footprint supported underneath."""
-    end = LENGTH / 2 + FIT_CLEARANCE + MASK_WALL + 1
+    end = CARRIER_LENGTH / 2 + FIT_CLEARANCE + MASK_WALL + 1
     cuts = cq.Workplane("XY")
     for direction in (-1, 1):
         block = cq.Workplane("XY").box(
@@ -61,14 +90,36 @@ def wire_relief(bottom, top):
     return cuts
 
 
+def ribs():
+    """The crush ribs: the only carrier material inside the flange outline.
+
+    One on each corner arc of the pocket, standing RIB_IN in along its radius,
+    clear of the wire exits at the ends.
+    """
+    radius = POCKET_WIDTH / 2
+    centre_x = POCKET_LENGTH / 2 - radius
+    reach = math.sqrt(radius ** 2 - RIB_Y ** 2)
+    scale = (radius + RIB_R - RIB_IN) / radius
+    cuts = cq.Workplane("XY")
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            x = sx * (centre_x + reach * scale)
+            y = sy * RIB_Y * scale
+            cuts = cuts.add(cq.Workplane("XY").workplane(offset=-FLANGE_T)
+                            .center(x, y).circle(RIB_R).extrude(FLANGE_T))
+    return cuts
+
+
 def build():
     # The tray and its full-depth glue bed are ONE part, with no gripping lips.
-    # Wire slots remain open at the top; the removable collar masks those ends.
-    base = stadium(LENGTH, WIDTH, BASE_BOTTOM, -FLANGE_T - BASE_BOTTOM)
+    # Its end walls rise to the flange top and hold the lens flange in a pocket
+    # open along both long sides. Wire slots stay open through those walls.
+    base = stadium(CARRIER_LENGTH, CARRIER_WIDTH, BASE_BOTTOM, -BASE_BOTTOM)
     base = base.cut(stadium(
         LENGTH - 2 * CARRIER_WALL, WIDTH - 2 * CARRIER_WALL,
         BED_TOP, -FLANGE_T - BED_TOP + 0.1,
-    )).cut(wire_relief(WIRE_FLOOR, -FLANGE_T + 0.1))
+    )).cut(stadium(POCKET_LENGTH, POCKET_WIDTH, -FLANGE_T, FLANGE_T + 0.1))
+    base = base.union(ribs()).cut(wire_relief(WIRE_FLOOR, 0.1))
 
     # The flange remains behind the metal; only the narrow nose enters its slot.
     cap = stadium(LENGTH, WIDTH, -FLANGE_T, FLANGE_T).union(
@@ -84,14 +135,15 @@ def build():
             cap = cap.union(pad)
 
     # The collar's 2 mm bezel takes the metal's place for testing on the bench.
-    cavity_l = LENGTH + 2 * FIT_CLEARANCE
-    cavity_w = WIDTH + 2 * FIT_CLEARANCE
+    cavity_l = CARRIER_LENGTH + 2 * FIT_CLEARANCE
+    cavity_w = CARRIER_WIDTH + 2 * FIT_CLEARANCE
     mask = stadium(
         cavity_l + 2 * MASK_WALL, cavity_w + 2 * MASK_WALL,
         BASE_BOTTOM, MASK_TOP - BASE_BOTTOM,
     ).cut(stadium(cavity_l, cavity_w, BASE_BOTTOM - 0.1, MOUNT_GAP - BASE_BOTTOM + 0.1))
+    # Its opening follows the printed lens, which is drawn over the slot.
     mask = mask.cut(stadium(
-        enclosure.LED_SLOT_W, enclosure.LED_SLOT_H,
+        LENS_LENGTH + enclosure.LED_INS_CLR, LENS_WIDTH + enclosure.LED_INS_CLR,
         MOUNT_GAP - 0.1, PANEL_T + 0.2,
     )).cut(wire_relief(BASE_BOTTOM - 0.1, WIRE_TOP))
     return {"base": base.val(), "diffuser": cap.val(), "mask": mask.val()}
