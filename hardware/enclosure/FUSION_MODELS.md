@@ -602,6 +602,13 @@ rounded values fail `transform2` validation (the rotation must be exactly orthog
      had 0 windows and 15 slots — both cutters had been built facing the wrong
      way, and the solid was still valid, still the right size, and still passed
      every bounding-box test.
+- **Floor rails, TPU since SEG-205.** The generator makes each segment one
+  solid TPU part, 7.7 mm thick: at every screw a head-and-washer pocket in its
+  ground face and a spacer bore through; no channel and no strip. In Segno
+  Loopstation the twelve TPU segments replace the PETG bodies and strips, each
+  imported from its STEP. Each rail screw carries one M3 washer under the head
+  and a printed PETG 5 × 3 spacer through the rail in the hardware groups. The
+  entry below still describes the PETG-and-neoprene version.
 - **Floor rails** (`floor_rails`, root, populated only — printed parts, not sheet
   metal): the REAL geometry, 24 bodies in one non-parametric base feature named
   `ISSUE_1019_FLOOR_ROWS` — the 12 printed PETG segments with their square ends,
