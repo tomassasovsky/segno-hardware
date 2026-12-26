@@ -96,12 +96,11 @@ patterns against. `fusion/Segno_console_populated.f3d` is the populated Fusion
 The underscore-prefixed scripts are one-off checks and fit-test jigs, such as
 the stomp finite-element runs and the print checks.
 
-The ambient light sensor (#1564) is a Vishay TEPT5600 glued in a Ø5.75 window
-in the lid, held from below by the printed `segno_als_sleeve`. Its dome is
-sanded off flat so the flat face sits flush with the lid. Sand only the dome:
-stop when the face reaches the full Ø5.0 cylinder, about 2.45 mm down, and
-reject a sensor whose flat face is less than 4.95 mm above the flange's top
-face (the chip is 4.3 mm below the apex).
+The ambient light sensor (#1564, SEG-134) is a VEML7700 on an Adafruit 4162
+breakout, screwed into a printed carrier bonded under the lid's Ø5.75 window,
+with a white PETG diffuser flush in the window. Both printed parts are
+designed in Fusion; their source and exports are in [`als_mount/`](als_mount/README.md),
+and the generator copies them into the print package.
 Assembly and the lead route are in
 [`MANUFACTURING.md`](MANUFACTURING.md) section 2.
 

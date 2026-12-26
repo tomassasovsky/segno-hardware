@@ -1,9 +1,10 @@
-"""Ambient light sensor window and sleeve (tomassasovsky/segno#1564).
+"""Ambient light sensor window, carrier and diffuser (tomassasovsky/segno#1564,
+SEG-134).
 
-A Vishay TEPT5600 with its dome sanded off flat is glued in a hole at the
-owner's spot A, with its flat face flush with the lid. A black PETG sleeve
-bonded to the underside carries the flange, hides the body from the light
-inside the console, and holds the lead with a cable tie.
+A VEML7700 on an Adafruit 4162 breakout screws into a black PETG carrier bonded
+to the lid underside at the owner's spot A. A white PETG diffuser cup sits in
+the hole with its face flush with the lid. Both parts are designed in Fusion
+and exported to hardware/als_mount; these tests read those exports.
 """
 import json
 import math
@@ -33,9 +34,9 @@ class SensorWindow(unittest.TestCase):
               for loop in parts for p in loop["pts"]]
         self.assertAlmostEqual(self.hole["u"], (min(xs) + max(xs)) / 2, delta=0.1)
 
-    def test_the_smallest_painted_hole_clears_the_largest_body_by_the_fit(self):
+    def test_the_smallest_painted_hole_clears_the_largest_diffuser_by_the_fit(self):
         smallest = self.hole["d"] - enclosure.SHOP_TOL - 2 * enclosure.COAT_MAX
-        largest = enclosure.TEPT_BODY_D + enclosure.TEPT_BODY_TOL
+        largest = enclosure.ALS_DIFF_MAX
         self.assertGreaterEqual(smallest - largest, 0.20 - 1e-9)
 
     def test_the_hole_is_clear_of_every_other_opening_and_the_rear_fold(self):
@@ -85,77 +86,109 @@ class CutFiles(unittest.TestCase):
                                + enclosure.ALS_V, places=4)
 
 
-class SandedSensor(unittest.TestCase):
-
-    def test_sanding_off_the_dome_leaves_the_chip_covered(self):
-        self.assertAlmostEqual(enclosure.TEPT_SANDED_H, 5.15, places=9)
-        self.assertGreater(enclosure.TEPT_CHIP_DEPTH - enclosure.TEPT_SAND_MAX, 1.5)
-
-    def test_the_flange_never_holds_the_face_off_the_sheet(self):
-        """Face down, the face lands on the sheet and the sleeve on the lid. The
-        flange must clear its seat for the shortest sensor in the thickest lid,
-        and the gap it leaves for the tallest one must be an epoxy line."""
-        e = enclosure
-        gap = lambda h, lid: h - lid - e.ALS_GLUE - e.ALS_SEAT
-        self.assertGreaterEqual(gap(e.TEPT_SANDED_H_MIN, e.ALS_LID_T_MAX), -1e-9)
-        self.assertLess(gap(e.TEPT_SANDED_H_MAX, e.ALS_LID_T_MIN), 0.5)
-        self.assertAlmostEqual(gap(e.TEPT_SANDED_H, e.ALS_LID_T), e.ALS_FLANGE_GAP, places=9)
+MOUNT = Path(enclosure.ALS_MOUNT)
 
 
-class Sleeve(unittest.TestCase):
+def _step(stem):
+    import cadquery as cq
+    return cq.importers.importStep(str(MOUNT / (stem + ".step"))).val()
+
+
+class Diffuser(unittest.TestCase):
+    """The cup, as installed: face flush with the lid, open end toward the sensor."""
 
     @classmethod
     def setUpClass(cls):
-        cls.solid = enclosure._als_sleeve_solid()
+        cls.solid = _step("segno_als_diffuser")
 
-    def test_bores_clear_the_largest_body_and_flange(self):
-        # with room for an FDM hole printing 0.2 under size
-        self.assertGreater(enclosure.ALS_BODY_BORE - 0.2, enclosure.TEPT_BODY_D + enclosure.TEPT_BODY_TOL)
-        self.assertGreater(enclosure.ALS_FLANGE_BORE - 0.2, enclosure.TEPT_FLANGE_D + 0.15)
-        self.assertLess(enclosure.ALS_BODY_BORE, enclosure.TEPT_FLANGE_D - 0.15)
-
-    def test_it_is_one_small_part_with_a_flat_bond_face(self):
+    def test_it_is_the_shank_the_hole_is_sized_for(self):
         bb = self.solid.BoundingBox()
-        self.assertAlmostEqual(bb.zmin, 0.0, places=6)
-        reach = math.hypot(enclosure.ALS_SLEEVE_OD / 2, enclosure.ALS_TONGUE_W / 2)
-        for v in self.solid.Vertices():
-            self.assertLessEqual(math.hypot(v.X, v.Y), reach + 1e-6)
+        self.assertAlmostEqual(bb.xlen, enclosure.ALS_DIFF_D, places=3)
+        self.assertAlmostEqual(bb.zlen, enclosure.ALS_DIFF_L, places=3)
+        self.assertAlmostEqual(bb.zmax, enclosure.ALS_LID_T, places=3)
+
+    def test_its_end_never_reaches_the_lip_and_never_holds_the_carrier_off(self):
+        """Face down on the sheet, the face lands flush and the carrier on the
+        lid. In the thinnest lid the cup stops the backstop short of the lip; in
+        the thickest it sits a little further from it."""
+        e = enclosure
+        for lid in (e.ALS_LID_T_MIN, e.ALS_LID_T_MAX):
+            with self.subTest(lid=lid):
+                end = e.ALS_DIFF_L - lid - e.ALS_GLUE       # below the bond face
+                self.assertGreaterEqual(e.ALS_LIP_Z0 - end, e.ALS_DIFF_BACKSTOP - 1e-9)
+                self.assertLess(e.ALS_LIP_Z0 - end, 0.3)
+
+
+class Carrier(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        cls.solid = _step("segno_als_carrier")
+
+    def test_it_is_one_valid_solid_with_a_flat_bond_face(self):
+        self.assertTrue(self.solid.isValid())
+        self.assertEqual(len(self.solid.Solids()), 1)
+        top = self.solid.BoundingBox().zmax
+        self.assertAlmostEqual(top, -enclosure.ALS_GLUE, places=4)
         bond = [f for f in self.solid.Faces()
-                if f.geomType() == "PLANE" and abs(f.Center().z) < 1e-6]
-        self.assertEqual(len(bond), 1)
-        r_out, r_in = enclosure.ALS_SLEEVE_OD / 2, enclosure.ALS_BODY_BORE / 2
-        self.assertAlmostEqual(bond[0].Area(), math.pi * (r_out**2 - r_in**2), delta=0.5)
+                if f.geomType() == "PLANE" and abs(f.Center().z - top) < 1e-6]
+        self.assertGreater(sum(f.Area() for f in bond), 500.0)
+
+    def test_it_matches_the_lid_constants(self):
+        bb = self.solid.BoundingBox()
+        e = enclosure
+        self.assertAlmostEqual(bb.zmin, -(e.ALS_GLUE + e.ALS_CARRIER_H + e.ALS_TONGUE_L), places=3)
+
+    def test_the_tongue_hangs_from_the_wall_toward_j22(self):
+        """On the down-slope wall the tongue went through the 7-inch screen's
+        HDMI ribbon, which runs under the lid just below that edge in the
+        console model. It hangs from the +x wall instead, well up the slope."""
+        import cadquery as cq
+        e = enclosure
+        bb = self.solid.BoundingBox()
+        rim = -(e.ALS_GLUE + e.ALS_CARRIER_H)
+        below = cq.Solid.makeBox(100, 100, 50, cq.Vector(-50, -50, rim - 50 - 0.01))
+        tongue = self.solid.intersect(below).BoundingBox()
+        self.assertGreater(tongue.xmin, 25.4 / 2)            # beside the board, not under it
+        self.assertGreater(tongue.ymin - bb.ymin, 8.0)      # clear of the down-slope edge
 
     def test_its_envelope_clears_the_parts_under_the_rear_strip(self):
-        """The sleeve hangs about 23 mm into the console. Keep it above the power
-        group and inside the walls if either moves (Fusion measured 13.8 mm to the
-        nearest body, the base, on 2026-11-03)."""
+        """The carrier hangs about 15.5 mm into the console. Keep it above the
+        power group, inside the walls and short of the lid's rear fold if any of
+        them moves."""
         e = enclosure
-        (x, y, z), n = e.als_axis_world()
-        length = e.ALS_GLUE + e.ALS_SLEEVE_H + e.ALS_TONGUE_L
-        r = math.hypot(e.ALS_SLEEVE_OD / 2, e.ALS_TONGUE_W / 2)    # tongue corners
-        # the axis runs down the inside normal; the rim adds r * the slope's sine/cosine
-        lowest = z - length * n[2] - r * abs(n[1])
-        y_rear = y - length * n[1] + r * n[2]
-        x0, x1 = x - r, x + r
-        self.assertLess(y_rear, e.D - e.T - 10.0)
+        (px, py, pz), n = e.als_axis_world()
+        v = (0.0, n[2], -n[1])
+        bb = self.solid.BoundingBox()
+        corners = [(x, y, z) for x in (bb.xmin, bb.xmax) for y in (bb.ymin, bb.ymax)
+                   for z in (bb.zmin, bb.zmax)]
+        world = [(px + x, py + y * v[1] + z * n[1], pz + y * v[2] + z * n[2]) for x, y, z in corners]
+        x0, x1 = min(w[0] for w in world), max(w[0] for w in world)
+        lowest = min(w[2] for w in world)
+        self.assertLess(max(w[1] for w in world), e.D - e.T - 10.0)
+        self.assertGreater(e.FP_V - (e.ALS_V + bb.ymax), 10.0)
         tops = []
-        for _ref, u, v, _ears in e.buck_mounts():
-            tops.append((u, v, e.BUCK_BODY[0], e.BUCK_BODY[1], e.T + e.RAIL_T + e.BUCK_BODY[2]))
-        for _ref, u, v, _holes, (su, sv), so, tall in e.aux_board_mounts():
-            tops.append((u, v, su, sv, e.T + so + e.AUX_PCB_T + tall))
-        for u, v, su, sv, top in tops:
+        for _ref, u, v_, _ears in e.buck_mounts():
+            tops.append((u, e.BUCK_BODY[0], e.T + e.RAIL_T + e.BUCK_BODY[2]))
+        for _ref, u, v_, _holes, (su, sv), so, tall in e.aux_board_mounts():
+            tops.append((u, su, e.T + so + e.AUX_PCB_T + tall))
+        for u, su, top in tops:
             if u + su / 2 < x0 - 10 or u - su / 2 > x1 + 10:
                 continue
-            with self.subTest(u=u, v=v):
+            with self.subTest(u=u):
                 self.assertGreater(lowest - top, 20.0)
 
-    def test_it_ships_in_the_print_package(self):
+
+class PrintPackage(unittest.TestCase):
+
+    def test_both_parts_ship_in_the_print_package(self):
         archive = Path(enclosure.OUT) / "segno_3dprint.zip"
         if not archive.exists():
             self.skipTest("run segno_enclosure.py first")
         with zipfile.ZipFile(archive) as z:
-            self.assertTrue({"segno_als_sleeve.step", "segno_als_sleeve.stl"} <= set(z.namelist()))
+            names = set(z.namelist())
+        for stem in enclosure.ALS_PARTS:
+            self.assertTrue({stem + ".step", stem + ".stl"} <= names)
 
 
 if __name__ == "__main__":

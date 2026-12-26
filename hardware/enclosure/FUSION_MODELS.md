@@ -1,5 +1,75 @@
 # The Fusion 360 models — how to change anything without wrecking them
 
+## VEML7700 light sensor carrier in the console - 2026-12-08 (SEG-134)
+
+Document **"Segno Loopstation"** (Loopy folder): the populated console,
+regrouped under `Pedals`, `Enclosure`, `Boards and electronics`, `Screens`,
+`Controls and lights` and `Wiring`. Version 78 plus the owner's unsaved
+changes when this was done; not saved here. All transforms are in cm.
+
+- The carrier is its own design, **"Carrier Adafruit VEML7700"** (Default
+  Project, version 3), built by `hardware/als_mount/fusion_build.py`. It is
+  inserted as a **linked** component, `Enclosure:1+Lid:1+Carrier Adafruit
+  VEML7700:1`, the way the footswitches are, so a new saved version of the
+  carrier design reaches the console through the link. Do not copy its bodies.
+- `Lid:1` is at identity, so the occurrence's world transform is the window
+  frame: `[1,0,0,32.18571 | 0,c,-s,37.37835 | 0,s,c,9.52771]` (c/s of 12.498°).
+  `transform2` can only be set on the proxy from the root
+  (`allOccurrences`), not on `lid.occurrences.item(...)`; the native
+  occurrence stays at identity and the proxy carries the override. A guarded
+  snapshot captured it.
+- `lid_coupon:1` inside the link is switched off: the real faceplate is here.
+- `lid_stack/als_sensor_1564` (the TEPT5600 and its sleeve) is deleted. 91
+  timeline items were unhealthy before the deletion and the same 91 after it
+  (old position snapshots and missing-body references); none is new.
+- Checks: carrier to faceplate 0.0499 mm (the glue line). Interference of
+  the 21 visible new bodies against every visible body within 0.5 mm of
+  them: none with the faceplate, the logo, the harness or the cable tie.
+- The first carrier's cable-tie tongue (down-slope wall, local x 5–11,
+  hanging 8 mm below the rim) went through `Wiring/Screen cables/FPC_HDMI_7IN
+  (2)`, 2.44 mm3: that ribbon rises to z 82.72 between y 353 and 364.6, with
+  no connector holding it there. The tongue moved to the +x wall (local y
+  −7..−1) in the carrier design. Checked by copying the new carrier body into
+  place as temporary geometry: no overlap with any neighbour, 1.91 mm to the
+  ribbon, 0.05 mm to the faceplate. The carrier design was saved as version
+  3 and the console's reference moved to it (`DocumentReference.
+  getLatestVersion()`); the same check on the linked bodies then found no
+  overlap, 1.91 mm to the ribbon, and the same 91 unhealthy timeline items.
+- Editing the carrier design: after deleting rolled-back features and adding
+  new ones, `bRepBodies` returned the stale body (both tongues) until
+  `computeAll()`. Recompute before measuring.
+- `Wiring:1+Light sensor:1` is now the I2C lead, built by
+  `segno-renders/wiring/als_i2c_plan.py` (routes) and `als_i2c_build.py`
+  (Fusion, end of the timeline): ALS_3V3 (red, pin 1), ALS_SDA (blue, pin 5),
+  ALS_GND (black, pin 6) and ALS_SCL (yellow, pin 4), 1.6 mm, with no part in
+  line. The wires rise out of the housing and close into a quad over 12 mm,
+  twisted at about a 24 mm lay that starts and ends gently. The lead's
+  centreline is one spline over the old route (control points every 5 mm),
+  lifted up to 3.2 mm where it lies on the PD I2C trio and the J25 pair, and
+  leaves the old route 88 mm before the old sensor end for a riser to the
+  carrier's tongue. Under the tongue the quad opens into a flat row on the
+  tongue's inner face (SDA against it, then SCL, GND, VIN) and goes up
+  through the tie. Each wire then bends over under the board (about
+  z −8.75, carrier frame), runs nested with the others (VIN outermost) to its
+  JP2 pad and turns up into it. The free ends are relaxed: wires pushed apart
+  to 1.66 mm and kept off the board, the screw heads and the tongue, with
+  their curvature evened out.
+- Retired, hidden and renamed `_rN`: ALS_SIG, the old ALS_3V3 and ALS_GND,
+  R_S, R_L 2k2 and C_F 100n with their leads, the pin 1 lead, the joints and
+  the joint sleeves, the TEPT5600 leg sleeves (`heatshrink_26 (2)`,
+  `heatshrink_27 (2)`) and the old `als_tie_2p5`. The new `als_tie_2p5` goes
+  through the tongue's hole, round the row and back over the tongue's +y
+  edge, head on the −x side.
+- Ties 12, 14 and 16 were refitted round the new bundle
+  (`segno-renders/wiring/st_tie.py`; 14 with `axis: x`, 16 with `side: -1`).
+  Their earlier bands are hidden (`tie_N_rK`).
+- Checks (`segno-renders/wiring/tools/als_i2c_check.py`, every visible solid,
+  the lid and carrier included): the only contacts are the wire ends in the
+  J22 housing and on the breakout's pads. Wires stay at least 1.65 mm apart
+  (centre to centre) and bend no tighter than about 1.06 mm radius; 0.05 mm
+  to the tongue, 0.37 mm to the board, 0.29 mm to the screw heads. The three
+  refitted bands touch nothing.
+
 ## Aluminium monitor deck, reprinted towers and pads - 2026-11-18, clone v35 (tomassasovsky/segno#1867)
 
 Clone "VAMP console (populated) - 1067 tabs + seat flanges", saved as version
@@ -101,6 +171,9 @@ leaves it.
   mm; `als_axis_world()`, which also returns the underside point, agrees to
   0.007 mm. The top point is 2.0 mm out along the normal, (321.857, 373.344,
   97.228).
+- **Replaced in SEG-134 (2026-12-08):** the TEPT5600 and its sleeve below
+  gave way to the VEML7700 carrier; see "VEML7700 light sensor carrier in the
+  console" at the top. The window itself is unchanged.
 - `lid_stack/als_sensor_1564`: one base feature holding three bodies:
   `als_sleeve_PETG` (`out/segno_als_sleeve.step`, brought in as SMT through a
   temporary document, 1,752.543 mm3), `TEPT5600_sanded` (Ø5.0 body cut to
