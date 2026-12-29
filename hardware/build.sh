@@ -28,6 +28,7 @@ run enclosure segno_enclosure.py
 run enclosure _pedal_base_fit_test.py
 run enclosure _pedal_base_gauge.py
 run enclosure _platform_layout_base.py
+run enclosure faceplate_screw_mounts.py
 run strip_ring console_ring.py
 run pill_light_mask tall_pill.py
 run pill_light_mask top_mount.py
