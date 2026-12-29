@@ -18,14 +18,22 @@ class FaceplateScrewMountsTest(unittest.TestCase):
         self.assertGreaterEqual(info["pi_air"], 25.0)
         self.assertGreater(info["foam_gap"], 0.3)
 
-    def test_boss_counts(self):
-        kinds = [b[0][:2] for b in fsm.bosses()]
-        self.assertEqual({k: kinds.count(k) for k in set(kinds)}, {"S7": 4, "DK": 5, "BR": 3, "RG": 4})
+    def test_visible_screws(self):
+        rows = fsm.screws()
+        kinds = [b[0][:2] for b in rows]
+        self.assertEqual({k: kinds.count(k) for k in set(kinds)}, {"S7": 4, "DK": 4, "BR": 3, "RG": 4})
+        rear = {round(b[3], 6) for b in rows if b[0] in ("S7-1", "S7-2", "BR-1", "BR-2", "BR-3")}
+        self.assertEqual(len(rear), 1, "the rear screws of both screens share one row")
 
-    def test_a_boss_too_near_a_cutout_is_refused(self):
-        moved = [(r, t, n, u, v - (12.0 if r.startswith("BR") else 0.0)) for r, t, n, u, v in fsm.bosses()]
-        with patch.object(fsm, "bosses", return_value=moved):
-            with self.assertRaisesRegex(AssertionError, "BR-1"):
+    def test_a_screw_too_near_a_cutout_is_refused(self):
+        moved = [(r, n, u, v - (12.0 if r.startswith("BR") else 0.0)) for r, n, u, v in fsm.screws()]
+        with patch.object(fsm, "screws", return_value=moved):
+            with self.assertRaisesRegex(AssertionError, "BR-2"):
+                fsm.check(self.parts)
+
+    def test_too_much_travel_is_refused(self):
+        with patch.object(fsm, "FLOAT", 5.0):
+            with self.assertRaisesRegex(AssertionError, "moved"):
                 fsm.check(self.parts)
 
 
