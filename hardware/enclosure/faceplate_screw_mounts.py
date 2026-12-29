@@ -1,9 +1,10 @@
 """Faceplate variant with the screens and the LED ring screwed to it (SEG-319). mm.
 
 An alternative to the current release, not part of its order package. The lid keeps
-the released outline, folds and cutouts (formed/segno_faceplate.step) and gains 15
+the released outline, folds and cutouts (formed/segno_faceplate.step) and gains 17
 countersunk M3 holes. Black flat-head screws (ISO 14581) go in from the top and
-stay visible; nothing is welded (owner, 2026-12-29).
+stay visible; nothing is welded (owner, 2026-12-29). Both screen openings are
+bevelled from the top, so the edge beside the glass is thin.
 
 Every top screw runs right through: a threaded standoff on it locks it to the lid,
 and a nut behind holds the part. The screens slide FLOAT each way on hidden
@@ -13,7 +14,8 @@ oversized holes, so they are centred from behind without moving a visible screw.
                 rails, which slide on them;
   15.6in screen four top screws carry a folded deck plate, and the monitor slides on
                 it, held by its two VESA screws; three carry a flat bar behind its
-                rear edge;
+                rear edge; two at the bottom corners carry a folded bar under its
+                front edge, so a press there does not lever on the deck;
   LED ring      four screws through a post of the lens and a clamp ring under the
                 carrier board, nuts behind.
 
@@ -55,6 +57,10 @@ EDGE = 5.0                        # least metal from a spacer's side to a cut ed
 NUT_H = 4.0                       # M3 nyloc, DIN 985
 WASHER_T = 0.5
 
+# --- bevel round both screen openings, cut from the top; the opening keeps its size
+BEVEL_LAND = 0.5                  # straight edge left at the glass side
+BEVEL_W = T - BEVEL_LAND          # 45 degrees: as wide as it is deep
+
 # --- centring the screens
 FLOAT = 1.5                       # each screen moves this far each way, and turns a little
 BIG_WASHER = (12.0, 1.0)          # OD, thickness; covers an oversized hole at full travel
@@ -85,6 +91,13 @@ BAR_SCREW_V = S7_VC + s.S7C_HOLES[0][1]   # one row with the 7in screen's rear s
 BAR_SCREW_DU = s.SCREEN_16_U - DECK_SCREW_U   # its end screws continue the deck's two columns
 BAR_V = (364.0, 392.0)
 BAR_HALF_U = BAR_SCREW_DU + 8.0
+
+# Under the monitor's front edge. A washer between standoff and bar makes room for the felt.
+FRONT_FELT = 0.5
+FRONT_V = (170.5, 212.0)          # clear of the beam's web and of the deck's flange
+FRONT_SCREW_V = FRONT_V[0] + 8.0
+FRONT_FL = 24.0                   # rear flange, folded down
+FRONT_EAR_V1 = 195.0              # left of the monitor the bar ends here: the ports are behind it
 
 # --- LED ring
 RING_SCREW_R = 47.0
@@ -122,6 +135,7 @@ def screws():
     cols = (DECK_SCREW_U, mirror_u(DECK_SCREW_U))
     out += [(f"DK-{i + 1}", DECK_STANDOFF_L, u, v)
             for i, (u, v) in enumerate((u, v) for u in cols for v in DECK_SCREW_V)]
+    out += [(f"FR-{i + 1}", DECK_STANDOFF_L, u, FRONT_SCREW_V) for i, u in enumerate(cols)]
     out += [(f"BR-{i + 1}", BAR_STANDOFF_L, s.SCREEN_16_U + d, BAR_SCREW_V)
             for i, d in enumerate((-BAR_SCREW_DU, 0.0, BAR_SCREW_DU))]
     out += [(f"RG-{i + 1}", UNDER - r.RING_BOTTOM, s.COL_U + RING_SCREW_R * cos(radians(a)),
@@ -141,8 +155,23 @@ def released_lid():
     return cq.importers.importStep(str(HERE / "formed" / "segno_faceplate.step")).val()
 
 
-def lid():
+def openings():
+    """Both screen openings as (centre u, centre v, width, height)."""
+    return ((s.COL_U, S7_VC, s.SMALL_W, s.SMALL_H),
+            (s.SCREEN_16_U, s.SCREEN_TOP_V - s.BIG_H / 2.0, s.BIG_W, s.BIG_H))
+
+
+def bevelled_lid():
     plate = released_lid()
+    for u, v, w, h in openings():
+        cone = (cq.Workplane("XY").sketch().rect(w, h).vertices().fillet(s.R_FILLET).finalize()
+                .extrude(BEVEL_W, taper=-45).val())
+        plate = plate.cut(cone.translate(uv(u, v, -BEVEL_W)))
+    return plate
+
+
+def lid():
+    plate = bevelled_lid()
     for _ref, _n, u, v in screws():
         p = uv(u, v)
         depth = (CSK_D - M3_CLR) / 2.0
@@ -183,6 +212,29 @@ def deck():
         body = body.cut(cyl(VESA_HOLE_D, p.x, p.y, top - 5, top + 5))
     for b in screws():
         if b[0].startswith("DK"):
+            p = uv(b[2], b[3])
+            body = body.cut(cyl(M3_CLR, p.x, p.y, top - 5, top + 5))
+    return body
+
+
+def front_bar_outline():
+    u0, u1 = DECK_SCREW_U - DECK_EAR, mirror_u(DECK_SCREW_U) + DECK_EAR
+    v0, v1 = FRONT_V
+    return [(u0, v0), (u1, v0), (u1, v1), (DECK_NOTCH_U, v1), (DECK_NOTCH_U, FRONT_EAR_V1), (u0, FRONT_EAR_V1)]
+
+
+def front_bar():
+    top = UNDER - DECK_STANDOFF_L - FRONT_FELT
+    pts = [uv(u, v).toTuple()[:2] for u, v in front_bar_outline()]
+    web = cq.Workplane("XY").workplane(offset=top - T).polyline(pts).close().extrude(T).val()
+    v1 = FRONT_V[1]
+    flange = box(DECK_NOTCH_U, mirror_u(DECK_SCREW_U) + DECK_EAR, v1 - T, v1, top - FRONT_FL, top)
+    body = cq.Workplane(web.fuse(flange).clean())
+    for y, z, rad in ((LID_Y0 + v1, top, s.RI + T), (LID_Y0 + v1 - T, top - T, s.RI)):
+        body = body.edges(cq.selectors.BoxSelector((0, y - .1, z - .1), (900, y + .1, z + .1))).fillet(rad)
+    body = body.val()
+    for b in screws():
+        if b[0].startswith("FR"):
             p = uv(b[2], b[3])
             body = body.cut(cyl(M3_CLR, p.x, p.y, top - 5, top + 5))
     return body
@@ -289,10 +341,27 @@ def parts():
     ring = {"ring_lens": ring_lens(), "ring_clamp": clamp_ring()}
     ring.update({"ring_" + k: v for k, v in r.parts().items() if k != "lens"})
     p = {k: at_ring(v) for k, v in ring.items()}
-    p.update(screen7_rails=screen7_rails(), deck=deck(), rear_bar=rear_bar(), ref_board=at_ring(board()),
+    p.update(screen7_rails=screen7_rails(), deck=deck(), front_bar=front_bar(), rear_bar=rear_bar(), ref_board=at_ring(board()),
              ref_monitor=monitor(), ref_screen7=screen7(),
              spacers=spacers())
     return p
+
+
+def front_bar_strength():
+    """The bar's own check: 60 N at mid-span, and its left ear with 60 N at the
+    monitor's nearest corner. The deck and the monitor's stiffness are left out."""
+    span, P = mirror_u(DECK_SCREW_U) - DECK_SCREW_U, s.S16_DECK_TEST_N
+    D = FRONT_V[1] - FRONT_V[0]
+    rects = [(D - T, D, T - FRONT_FL, 0.0), (0.0, D, 0.0, T)]
+    _A, sb, wb, Iw, Is, Isw = s._section_props(rects)
+    det, M = Iw * Is - Isw ** 2, P * span / 4.0
+    pts = [(x, w) for x0, x1, w0, w1 in rects for x in (x0, x1) for w in (w0, w1)]
+    sigma = max(abs(M * (Is * (w - wb) - Isw * (x - sb)) / det) for x, w in pts)
+    corner = s.SCREEN_16_U - s.S16_BODY_W / 2.0 + s.S16_BLOCK_INSET
+    reaction = P * (mirror_u(DECK_SCREW_U) - corner) / span
+    arm = DECK_NOTCH_U - DECK_SCREW_U - 3.5            # from the washer's rim
+    ear = 6.0 * reaction * arm / ((FRONT_EAR_V1 - FRONT_V[0]) * T ** 2)
+    return P * span ** 3 / (48.0 * s.AL_1100_H14_E * det / Is), sigma, ear
 
 
 # --- checks ------------------------------------------------------------------
@@ -313,7 +382,7 @@ def deck_strength():
 
 def check(p=None):
     p = p or parts()
-    plate, bare = lid(), released_lid()
+    plate, bare = lid(), bevelled_lid()
     info = {}
     # the frame: the ring window in the formed lid is where this file puts it
     hole = cyl(66.0, *uv(s.COL_U, s.ENC_V).toTuple()[:2], UNDER, 0)
@@ -350,7 +419,7 @@ def check(p=None):
     # centring: at full travel each way nothing touches, and the washers still cover their holes
     for name, carried, fixed in (
             ("ref_screen7", ("ref_screen7", "screen7_rails"), ("lid", "spacers", "ring_lens", "ring_clamp")),
-            ("ref_monitor", ("ref_monitor",), ("lid", "spacers", "deck", "rear_bar"))):
+            ("ref_monitor", ("ref_monitor",), ("lid", "spacers", "deck", "front_bar", "rear_bar"))):
         for du in (-FLOAT, FLOAT):
             for dv in (-FLOAT, FLOAT):
                 for a in carried:
@@ -366,11 +435,11 @@ def check(p=None):
     # floor-mounted neighbours, in (u, v): the lid prop, BANK's pedestal, the beam
     prop = (s.PROP_U - s.PROP_W / 2, s.PROP_U + s.PROP_W / 2, s.PROP_V - 17, s.PROP_V + 17)
     beam_v = (s._BEAM_VP + 2.093) / cos(radians(s.SLOPE_ANGLE))
-    for name in ("deck", "rear_bar", "ring_lens", "ring_clamp"):
+    for name in ("deck", "front_bar", "rear_bar", "ring_lens", "ring_clamp"):
         bb = p[name].BoundingBox()
         assert bb.ymin - LID_Y0 > beam_v + 3.0, f"{name} reaches the support beam"
     prop_box = box(*prop, -90, UNDER)
-    for name in ("deck", "spacers"):
+    for name in ("deck", "front_bar", "spacers"):
         assert p[name].intersect(prop_box).Volume() < 1e-6, f"{name} reaches the lid prop"
         assert p[name].BoundingBox().xmax - s.LID_OX < s.FP_W - 20.0, "too near the side wall"
     # the monitor's travel toward the player ends at the beam's web, not at FLOAT
@@ -388,6 +457,15 @@ def check(p=None):
     info["flange_to_console_board"] = front - (tip_y + T)
     info["flange_tip_z"] = tip_z
     assert info["flange_to_console_board"] >= 3.0, "the deck's flange reaches the console board"
+    # the front bar passes over the cable windows in the beam's web, and over the floor
+    z = lambda v, dep: s.LID_UNDER_Z0 + sn * (v - 2.093 / c) - c * dep
+    web_under = z(FRONT_V[0], DECK_STANDOFF_L + FRONT_FELT + T)
+    info["front_bar_over_cable_window"] = web_under - (s.T + (s.BEAM_H + s.BEAM_CABLE_H) / 2.0)
+    assert info["front_bar_over_cable_window"] >= 1.5, "the front bar covers the beam's cable windows"
+    info["front_flange_over_floor"] = z(FRONT_V[1], DECK_STANDOFF_L + FRONT_FELT + FRONT_FL) - s.T
+    assert info["front_flange_over_floor"] >= 15.0, "no room for the cables under the front bar"
+    info["front_bar_to_deck"] = p["front_bar"].distance(p["deck"])
+    assert info["front_bar_to_deck"] >= 3.0
     # clearance over the Pi: only the plate's depth changed against the release
     was = s.S16_BLOCK_D + s.SCREEN_COATED_SETBACK
     info["pi_air"] = s.s16_pi_clearances()["solid"][0] - (DECK_STANDOFF_L - was) / c
@@ -397,6 +475,7 @@ def check(p=None):
     stacks = {"ring": (RING_SCREW_L, UNDER - r.RING_BOTTOM + CLAMP_T + after),
               "s7": (S7_SCREW_L, S7_RAIL_Z + T + BIG_WASHER[1] + NUT_H),
               "deck": (DECK_SCREW_L, DECK_STANDOFF_L + T + after),
+              "front": (DECK_SCREW_L, DECK_STANDOFF_L + FRONT_FELT + T + after),
               "bar": (BAR_SCREW_L, BAR_STANDOFF_L + T + after)}
     for what, (length, stack) in stacks.items():
         info[f"{what}_past_nut"] = length - T - stack
@@ -406,10 +485,12 @@ def check(p=None):
     assert info["bar_over_monitor"] >= 10.0
     info["deck_mm"], info["deck_mpa"] = deck_strength()
     assert info["deck_mm"] < 0.5 and info["deck_mpa"] < s.AL_1100_H14_YIELD / 3.0, info
-    for n in ("deck", "rear_bar", "ring_lens", "ring_clamp"):
+    info["front_mm"], info["front_mpa"], info["front_ear_mpa"] = front_bar_strength()
+    assert info["front_mm"] < 0.5 and max(info["front_mpa"], info["front_ear_mpa"]) < s.AL_1100_H14_YIELD / 3.0, info
+    for n in ("deck", "front_bar", "rear_bar", "ring_lens", "ring_clamp"):
         assert p[n].isValid() and len(p[n].Solids()) == 1, f"{n}: not one valid solid"
-    info["kg"] = {n: round(p[n].Volume() * (2.71e-6 if n in ("deck", "rear_bar") else 1.27e-6), 3)
-                  for n in ("deck", "rear_bar", "ring_lens", "ring_clamp")}
+    info["kg"] = {n: round(p[n].Volume() * (2.71e-6 if n in ("deck", "front_bar", "rear_bar") else 1.27e-6), 3)
+                  for n in ("deck", "front_bar", "rear_bar", "ring_lens", "ring_clamp")}
     info["kg"]["lid"] = round(plate.Volume() * 2.71e-6, 2)
     return info
 
@@ -430,6 +511,12 @@ def flat_dxfs():
         s._circle(msp, u + s.LID_OX, v + fy, CSK_D, "AVELLANADO")
     s._note(msp, 10, -14, f"SEG-319: {len(screws())} agujeros Ø{M3_CLR} pasantes, avellanados Ø{CSK_D} x 90° "
             "(capa AVELLANADO, NO pasante) por la CARA EXTERIOR (la dibujada) para M3 ISO 14581, antes de pintar. No pasar de Ø6.7.")
+    doc.layers.add("BISEL", color=3)
+    for u, v, w, h in openings():
+        s._rrect(msp, u - w / 2 - BEVEL_W + s.LID_OX, v - h / 2 - BEVEL_W + fy, w + 2 * BEVEL_W, h + 2 * BEVEL_W,
+                 r=s.R_FILLET + BEVEL_W, layer="BISEL")
+    s._note(msp, 10, -20, f"SEG-319: ventanas de las 2 pantallas con BISEL de 45° por la CARA EXTERIOR, {BEVEL_W} mm de "
+            f"ancho (capa BISEL = borde superior, NO pasante); queda un canto recto de {BEVEL_LAND} mm. Antes de pintar.")
     doc.saveas(path)
     d = s.s16_deck()
     off = d.v2L(0.0)
@@ -451,6 +538,21 @@ def flat_dxfs():
     x0, y0 = f(d.win[0], d.win[2] - off)
     s._rrect(msp, x0, y0, d.win[1] - d.win[0], d.win[3] - d.win[2], r=s.R_FILLET)
     s._save(doc, str(OUT / "segno_monitor_deck_lid.dxf"))
+    # the front bar, drawn on its face to the monitor
+    grow = FRONT_FL - 2.0 * s.DEV90
+    f = lambda u, v: (u - u0, v - FRONT_V[0])
+    doc = s._doc()
+    msp = doc.modelspace()
+    pts = [f(u, v) for u, v in front_bar_outline()]
+    y1 = FRONT_V[1] - FRONT_V[0] + grow
+    pts[2], pts[3] = (pts[2][0], y1), (pts[3][0], y1)
+    s._poly(msp, pts, "CUT")
+    bend = FRONT_V[1] - FRONT_V[0] - s.DEV90
+    s._poly(msp, [(pts[3][0], bend), (pts[2][0], bend)], "BEND", closed=False)
+    for b in screws():
+        if b[0].startswith("FR"):
+            s._circle(msp, *f(b[2], b[3]), M3_CLR)
+    s._save(doc, str(OUT / "segno_monitor_front_bar.dxf"))
     doc = s._doc()
     msp = doc.modelspace()
     w, h = 2 * (S7_SCREW_DU + 9.0), S7_RAIL_V[1] - S7_RAIL_V[0]
@@ -471,7 +573,7 @@ def flat_dxfs():
 def export(p):
     OUT.mkdir(exist_ok=True)
     plate = lid()
-    names = {"deck": "segno_monitor_deck_lid", "rear_bar": "segno_monitor_rear_bar"}
+    names = {"deck": "segno_monitor_deck_lid", "front_bar": "segno_monitor_front_bar", "rear_bar": "segno_monitor_rear_bar"}
     cq.exporters.export(cq.Workplane(plate), str(OUT / "segno_faceplate_screws.step"))
     asm = cq.Assembly(name="segno_faceplate_screw_mounts")
     asm.add(plate, name="faceplate", color=cq.Color(.12, .12, .13))

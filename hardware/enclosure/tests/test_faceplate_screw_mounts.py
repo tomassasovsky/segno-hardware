@@ -21,7 +21,7 @@ class FaceplateScrewMountsTest(unittest.TestCase):
     def test_visible_screws(self):
         rows = fsm.screws()
         kinds = [b[0][:2] for b in rows]
-        self.assertEqual({k: kinds.count(k) for k in set(kinds)}, {"S7": 4, "DK": 4, "BR": 3, "RG": 4})
+        self.assertEqual({k: kinds.count(k) for k in set(kinds)}, {"S7": 4, "DK": 4, "FR": 2, "BR": 3, "RG": 4})
         rear = {round(b[3], 6) for b in rows if b[0] in ("S7-1", "S7-2", "BR-1", "BR-2", "BR-3")}
         self.assertEqual(len(rear), 1, "the rear screws of both screens share one row")
 
@@ -35,6 +35,19 @@ class FaceplateScrewMountsTest(unittest.TestCase):
         with patch.object(fsm, "FLOAT", 5.0):
             with self.assertRaisesRegex(AssertionError, "moved"):
                 fsm.check(self.parts)
+
+
+    def test_the_bevel_keeps_the_opening_and_a_straight_edge(self):
+        plate = fsm.lid()
+        for u, v, w, h in fsm.openings():
+            edge = u - w / 2.0
+            def metal(du, z0, z1):
+                probe = fsm.box(edge - du - 0.01, edge - du + 0.01, v - 1, v + 1, z0, z1)
+                return plate.intersect(probe).Volume() / probe.Volume()
+            self.assertAlmostEqual(metal(0.05, fsm.UNDER, fsm.UNDER + fsm.BEVEL_LAND), 1.0, 2)
+            self.assertAlmostEqual(metal(0.05, fsm.UNDER + fsm.BEVEL_LAND + 0.1, 0), 0.0, 2)
+            self.assertAlmostEqual(metal(fsm.BEVEL_W + 0.1, fsm.UNDER, 0), 1.0, 2)
+            self.assertAlmostEqual(metal(-0.05, fsm.UNDER, 0), 0.0, 2)
 
 
 if __name__ == "__main__":
