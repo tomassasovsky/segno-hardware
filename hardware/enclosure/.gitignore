@@ -10,4 +10,5 @@ _*.py
 # them to a GitHub release when a fab-* tag is pushed. The exact files sent on
 # an order are that release's assets; see hardware/MANUFACTURING.md.
 out/
+out_screw_mounts/
 segno_panel_layout.svg
