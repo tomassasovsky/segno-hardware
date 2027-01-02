@@ -17,9 +17,11 @@ welding anywhere. Exterior welds finish flush without thinning the parent sheet.
 
 The populated Fusion clone ("VAMP console (populated) - 1067 tabs + seat
 flanges") holds this revision; the full generator and 154 enclosure tests pass
-against its formed base. Fabrication release remains on hold for Dinacut's
-tooling acceptance and the independent #1019 structural/load assessment. Use
-[the release review](enclosure/RELEASE_REVIEW.md) for the evidence and the
+against its formed base.
+
+The first enclosure is built. Fabrication release for new orders remains on hold
+for Dinacut's tooling acceptance and the independent #1019 structural/load
+assessment. Use [the release review](enclosure/RELEASE_REVIEW.md) for the evidence and the
 open items.
 
 [Internal supplier drafts](enclosure/SHOP_REVIEW.md) cover Dinacut, a separate

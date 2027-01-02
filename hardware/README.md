@@ -37,9 +37,11 @@ The current console uses three boards and one enclosure revision. The
 | Enclosure | 2026-09-30 integrated revision | [`enclosure/segno_enclosure.py`](enclosure/segno_enclosure.py) |
 
 The console board v2 is superseded by v3. Some documents written before the
-change still call the console board "v2". The enclosure's fabrication release is
-on hold pending the sheet-metal shop's tooling acceptance and a separate
-structural assessment (#1019); [`enclosure/RELEASE_REVIEW.md`](enclosure/RELEASE_REVIEW.md)
+change still call the console board "v2".
+
+The first enclosure is built. The fabrication release for new orders is on hold
+pending the sheet-metal shop's tooling acceptance and a separate structural
+assessment (#1019); [`enclosure/RELEASE_REVIEW.md`](enclosure/RELEASE_REVIEW.md)
 lists the open items.
 
 ## Documents
