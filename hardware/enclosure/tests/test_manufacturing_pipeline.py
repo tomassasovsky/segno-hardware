@@ -303,7 +303,9 @@ class ManufacturingPipelineTest(unittest.TestCase):
                 # segno_led_diffuser is the mini console's part only.
                 # 82 since the ambient light sensor sleeve (#1564). Still 82 after
                 # #1867: the splice went, the stand pad (one part, x2) came.
-                'segno_3dprint.zip':82,
+                # 84 since SEG-134 replaced the sleeve with the carrier and the
+                # diffuser (hardware/als_mount).
+                'segno_3dprint.zip':84,
             })
             for members in packages.values():
                 self.assertFalse([name for name in members if 'corner_bracket' in name])
@@ -311,7 +313,7 @@ class ManufacturingPipelineTest(unittest.TestCase):
                          'segno_lid_prop', 'segno_floor_rail_front_a_1',
                          'segno_floor_rail_rear_4', 'segno_screen16_pad',
                          'segno_screen7_shim_0p2', 'segno_screen16_shim_1p6',
-                         'segno_als_sleeve'):
+                         'segno_als_carrier', 'segno_als_diffuser'):
                 for extension in ('.step', '.stl'):
                     self.assertIn(part+extension, packages['segno_3dprint.zip'])
             # and nothing printed is left out again
