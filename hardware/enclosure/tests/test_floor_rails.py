@@ -1,6 +1,6 @@
 """Floor rails — the supports that carry a stomp (issue #1019).
 
-THREE printed PETG rails, each holding a self-adhesive solid neoprene strip, on
+THREE rails of solid printed TPU (SEG-205; PETG with a neoprene strip before), on
 screw rows the floor already had. 96 MPa and 3.3 mm at a 1 kN stomp, against a
 Boss RC-600's 401 MPa and 1.8 mm measured in the same model.
 
@@ -164,32 +164,58 @@ class RailLayout(unittest.TestCase):
                                     or a1 < b0 or b1 < a0)
 
 
-class Strip(unittest.TestCase):
+class TpuRail(unittest.TestCase):
+    """One TPU part per segment. The screws clamp metal, never the rubber."""
 
-    def test_the_strip_reaches_the_floor(self):
-        proud = enclosure.TAPE_T - enclosure.RAIL_CH_D
-        self.assertGreater(proud, 0.5, 'the rubber has to touch the ground')
-        self.assertAlmostEqual(enclosure.RIDE_H, enclosure.RAIL_T + proud, places=9)
+    def test_the_rail_is_the_whole_ride_height(self):
+        self.assertAlmostEqual(enclosure.RIDE_H, enclosure.RAIL_T, places=9)
 
-    def test_the_channel_captures_the_strip_rather_than_gluing_it(self):
-        self.assertLess(enclosure.RAIL_CH_W, enclosure.TAPE_W)
-        self.assertGreaterEqual((enclosure.RAIL_W - enclosure.RAIL_CH_W) / 2.0, 0.8)
+    def test_the_clamp_misses_the_rubber(self):
+        """Rubber under a screw head creeps and the joint goes loose. The head
+        pocket runs 0.1 mm past the washer, so the head clamps washer and the
+        printed PETG spacer to the floor and the TPU ledge never takes load."""
+        washer_top = enclosure.RAIL_T - enclosure.RAIL_SPACER[1]
+        self.assertGreater(enclosure.RAIL_CBORE_H, washer_top)
+        self.assertLessEqual(enclosure.RAIL_CBORE_H - washer_top, 0.2,
+                             'the rail would rattle on its washers')
 
-    def test_the_screw_head_stays_out_of_the_channel(self):
-        """So the strip runs over it unbroken and never needs punching."""
-        over = enclosure.RAIL_T - enclosure.RAIL_CH_D - enclosure.RAIL_CBORE_H
-        self.assertGreaterEqual(over, 1.5)
-        self.assertGreater(enclosure.RAIL_CBORE_D, enclosure.D_M3_METAL)
+    def test_the_ledge_hangs_the_rail_on_its_washers(self):
+        """The ledge sits ON the washer under the head, so lifting the console
+        lifts the rails with it. The first TPU design had its ledge under the
+        washers and nothing held the rail on."""
+        self.assertLess(enclosure.RAIL_SPACER_HOLE, enclosure.RAIL_WASHER[1] - 1.5)
+        self.assertGreater(enclosure.RAIL_SPACER_HOLE, enclosure.RAIL_SPACER[0])
+        self.assertGreater(enclosure.RAIL_CBORE_D, enclosure.RAIL_WASHER[1])
 
-    def test_one_twenty_foot_roll_covers_the_set(self):
-        """Quoted to the CHANNEL, not to the segment's span: the span over-orders
-        by one joint per segment."""
-        need = sum(enclosure._rail_print(a, b)[1] - 2 * enclosure.RAIL_END_INSET
-                   for _n, _k, a, b, _o in enclosure.floor_rail_segments())
-        self.assertLess(need, 20 * 304.8)
-        self.assertGreater(need, 6 * 304.8,
-                           'this got much shorter when the rails went to three rows; '
-                           'check the roll length is still the right thing to buy')
+    def test_the_head_stays_inside_the_rubber(self):
+        up = (enclosure.RAIL_T - enclosure.RAIL_SPACER[1]
+              - enclosure.RAIL_WASHER[2] - 1.65)
+        self.assertGreaterEqual(up, 2.0)
+
+    def test_the_screws_reach(self):
+        """Rear anchors pass the nut; front screws engage the sled's 5 mm insert
+        without bottoming."""
+        under = (enclosure.RAIL_WASHER[2] + enclosure.RAIL_SPACER[1]
+                 + enclosure.T)
+        grip = under + enclosure.RAIL_WASHER[2] + 4.0      # DIN 985 M3, m 4
+        self.assertGreaterEqual(enclosure.RAIL_ANCHOR_SCREW - grip, 1.0)
+        self.assertGreaterEqual(enclosure.RAIL_COLLAR_SCREW - under, 4.0)
+        self.assertLessEqual(enclosure.RAIL_COLLAR_SCREW - under, 5.0)
+
+    def test_the_printed_segment_has_its_pockets(self):
+        """Volume of one standard front segment against the same block with the
+        head pocket and spacer bore cut by hand."""
+        name, k, a, b, on = next(s for s in enclosure.floor_rail_segments()
+                                 if s[0] == 'front_a')
+        start, length = enclosure._rail_print(a, b)
+        solid = enclosure._rail_solid(length, [(x - start, 0.0) for x in on])
+        import cadquery as cq
+        block = enclosure._rail_rrect(cq, length, enclosure.RAIL_W,
+                                      enclosure.RAIL_T).val().Volume()
+        r = lambda d: math.pi * (d / 2.0) ** 2
+        per = (r(enclosure.RAIL_CBORE_D) * enclosure.RAIL_CBORE_H
+               + r(enclosure.RAIL_SPACER_HOLE) * (enclosure.RAIL_T - enclosure.RAIL_CBORE_H))
+        self.assertAlmostEqual(solid.Volume(), block - len(on) * per, delta=1.0)
 
 
 class NoBottomVents(unittest.TestCase):
@@ -230,6 +256,17 @@ class NoBottomVents(unittest.TestCase):
 
 
 class Solid(unittest.TestCase):
+
+    def test_the_spacer_is_a_printable_tube_that_fits_its_bore(self):
+        solid = enclosure._rail_spacer_solid()
+        self.assertTrue(solid.isValid())
+        box = solid.BoundingBox()
+        self.assertAlmostEqual(box.zlen, enclosure.RAIL_SPACER[1], places=6)
+        self.assertAlmostEqual(box.xlen, enclosure.RAIL_SPACER[0], places=6)
+        self.assertLess(box.xlen, enclosure.RAIL_SPACER_HOLE)
+        wall = (enclosure.RAIL_SPACER[0] - enclosure.RAIL_SPACER_ID) / 2.0
+        self.assertGreaterEqual(wall, 0.8, 'under two 0.4 mm lines')
+        self.assertGreater(enclosure.RAIL_SPACER_ID, 3.2, 'an M3 has to pass')
 
     def test_a_segment_is_one_valid_printable_solid(self):
         for name, _k, a, b, on in enclosure.floor_rail_segments():

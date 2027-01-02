@@ -303,7 +303,8 @@ class ManufacturingPipelineTest(unittest.TestCase):
                 # segno_led_diffuser is the mini console's part only.
                 # 82 since the ambient light sensor sleeve (#1564). Still 82 after
                 # #1867: the splice went, the stand pad (one part, x2) came.
-                'segno_3dprint.zip':82,
+                # 84 since the printed rail screw spacer (SEG-205).
+                'segno_3dprint.zip':84,
             })
             for members in packages.values():
                 self.assertFalse([name for name in members if 'corner_bracket' in name])
