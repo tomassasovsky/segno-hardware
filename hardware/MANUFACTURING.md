@@ -17,10 +17,15 @@ welding anywhere. Exterior welds finish flush without thinning the parent sheet.
 
 The populated Fusion clone ("VAMP console (populated) - 1067 tabs + seat
 flanges") holds this revision; the full generator and 154 enclosure tests pass
-against its formed base. Fabrication release remains on hold for Dinacut's
-tooling acceptance and the independent #1019 structural/load assessment. Use
-[the release review](enclosure/RELEASE_REVIEW.md) for the evidence and the
-open items.
+against its formed base. The metal was released for fabrication on 2026-11-03
+as [`fab-2026-11-03-metal`](https://github.com/tomassasovsky/segno-hardware/releases/tag/fab-2026-11-03-metal),
+and the first console is built. The structural question
+([segno#1019](https://github.com/tomassasovsky/segno/issues/1019)) is closed:
+printed floor rails and a full-width steel beam under the lid carry a stomp.
+The first-article proof test was not run before the release. If the floor ever
+takes a set, the fallback is a fourth printed rail row, with no metal rework.
+[The release review](enclosure/RELEASE_REVIEW.md) is the record from before the
+release, so the holds it lists are historical.
 
 [Internal supplier drafts](enclosure/SHOP_REVIEW.md) cover Dinacut, a separate
 welder and a separate painter. Dinacut drills every deferred hole after folding
