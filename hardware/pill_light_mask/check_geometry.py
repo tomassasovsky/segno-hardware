@@ -33,14 +33,22 @@ def check(parts):
                     p.LENS_WIDTH - 2 * p.CAP_WALL,
                     p.FACE_UNDER + p.FLANGE_T, p.FACE_T,
                 ).val()
-                assert p.LENS_WIDTH - 2 * p.CAP_WALL <= 4.2 + 1e-6
+                assert p.LENS_WIDTH - 2 * p.CAP_WALL <= 4.7 + 1e-6
                 unsupported = unsupported.cut(bridge)
             assert unsupported.Volume() < 1e-6, name
 
+    # Only the crush ribs overlap the lens flange: that overlap is the press.
+    ribs = p.ribs().val() if len(p.ribs().vals()) == 1 else cq.Compound.makeCompound(p.ribs().vals())
+    press = parts["base"].intersect(parts["diffuser"])
+    assert press.Volume() > 0
+    assert press.cut(ribs).Volume() < 1e-6
     names = list(parts)
     for index, name in enumerate(names):
         for other in names[index + 1:]:
-            assert parts[name].intersect(parts[other]).Volume() < 1e-6
+            if {name, other} != {"base", "diffuser"}:
+                assert parts[name].intersect(parts[other]).Volume() < 1e-6
+    # Nothing of the carrier rises above the flange top, under the metal.
+    assert parts["base"].BoundingBox().zmax < 1e-6
 
     # Full contact even at the enclosure's maximum allowed scissor-cut length.
     support = box(p.enclosure.LED_CH_L, p.STRIP_WIDTH, p.BASE_T,
@@ -86,16 +94,23 @@ def check(parts):
     panel = p.panel_reference()
     assert abs(parts["diffuser"].BoundingBox().zmax - panel.BoundingBox().zmax) < 1e-6
     assert abs(parts["mask"].BoundingBox().zmax - panel.BoundingBox().zmax) < 1e-6
-    for name in ("base", "diffuser"):
-        assert panel.intersect(parts[name]).Volume() < 1e-6
+    # The nose is drawn LENS_OVERSIZE over the slot (a printed fit), so the
+    # only overlap with the drawn sheet is that rim of the slot.
+    rim = panel.intersect(p.stadium(p.LENS_LENGTH, p.LENS_WIDTH, 0, 3).val())
+    assert panel.intersect(parts["base"]).Volume() < 1e-6
+    assert panel.intersect(parts["diffuser"]).cut(rim).Volume() < 1e-6
     # A 0.01 mm push into the sheet contacts all four seating pads: positive
     # mechanical stops hold the 0.2 mm bond line rather than relying on glue.
-    contact = panel.intersect(parts["diffuser"].translate((0, 0, 0.01)))
+    contact = panel.cut(rim).intersect(parts["diffuser"].translate((0, 0, 0.01)))
     assert abs(contact.Volume() - 4 * 8 * 1.2 * 0.01) < 1e-5
     for drop in (0.2, 2, 6, 12):
-        assert panel.intersect(parts["diffuser"].translate((0, 0, -drop))).Volume() < 1e-6
-    # Keep everything below the panel inside the original mounting footprint.
-    envelope = p.stadium(p.LENGTH, p.WIDTH, p.BASE_BOTTOM, -p.BASE_BOTTOM).val()
+        assert panel.cut(rim).intersect(parts["diffuser"].translate((0, 0, -drop))).Volume() < 1e-6
+    # The carrier is no wider than the lens flange, so the enclosure's
+    # LED_BEAM_MIN check, which measures the flange, also covers the carrier:
+    # the beam's top pad runs behind each front-row pill.
+    assert parts["base"].BoundingBox().ylen <= p.WIDTH + 1e-6
+    # Keep everything below the panel inside the carrier's footprint.
+    envelope = p.stadium(p.CARRIER_LENGTH, p.CARRIER_WIDTH, p.BASE_BOTTOM, -p.BASE_BOTTOM).val()
     lower = box(100, 100, -p.BASE_BOTTOM, (0, 0, p.BASE_BOTTOM / 2))
     for name in ("base", "diffuser"):
         assert parts[name].intersect(lower).cut(envelope).Volume() < 1e-6

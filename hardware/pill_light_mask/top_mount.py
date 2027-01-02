@@ -130,7 +130,9 @@ def cover():
     body = body_outline(BOTTOM, FACE - BOTTOM)
     body = body.cut(capsule(TRAY_L + .5, TRAY_W + .5,
                             BOTTOM-.1, BEZEL_UNDER-BOTTOM+.1))
-    body = body.cut(capsule(E.LED_SLOT_W,E.LED_SLOT_H,BEZEL_UNDER-.1,2.2))
+    # The bezel opening follows the lens nose, which is drawn over the slot.
+    body = body.cut(capsule(pill.LENS_LENGTH+E.LED_INS_CLR,pill.LENS_WIDTH+E.LED_INS_CLR,
+                            BEZEL_UNDER-.1,2.2))
     body = body.cut(box(10,8,1.2,(PILL_X+14,0,BOTTOM+.5)))
     for side in (-1,1):
         top = BED_TOP+3
